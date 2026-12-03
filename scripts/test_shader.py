@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Automated headless GLSL verification suite for extras/ghostty/blade-runner-bloom.glsl.
+Automated headless GLSL verification suite for the Ghostty bloom shaders
+(extras/ghostty/blade-runner-bloom-{h,v}.glsl and blade-runner-light-bloom.glsl).
 
 Compiles and executes the actual, unmodified Ghostty bloom shader in an offscreen
 OpenGL context (CGL on macOS, Mesa surfaceless EGL/llvmpipe on Linux) and verifies:
@@ -15,6 +16,8 @@ OpenGL context (CGL on macOS, Mesa surfaceless EGL/llvmpipe on Linux) and verifi
      punctuation ('.', 3x3) against a dense 615-tap reference shader at 2x Retina
      and a dense 1x1 reference at 1x (BLOOM_SCALE = 0.5) (catches outer-ring
      waffle/stippling and 1x alignment bugs).
+  6. Linear sRGB-FBO pipeline parity (Ghostty Linux default) for the dark shaders.
+  7. The same pipeline checks for the single-pass light ink-glow shader (stage 8).
 """
 
 import math
@@ -29,6 +32,8 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHADER_H_PATH = os.path.join(ROOT, "extras", "ghostty", "blade-runner-bloom-h.glsl")
 SHADER_V_PATH = os.path.join(ROOT, "extras", "ghostty", "blade-runner-bloom-v.glsl")
+SHADER_LIGHT_PATH = os.path.join(ROOT, "extras", "ghostty", "blade-runner-light-bloom.glsl")
+PALETTE_LIGHT_PATH = os.path.join(ROOT, "lua", "blade-runner", "light", "palette.lua")
 PALETTE_PATH = os.path.join(ROOT, "lua", "blade-runner", "palette.lua")
 README_PATH = os.path.join(ROOT, "README.md")
 
@@ -398,7 +403,7 @@ def fill_rect(buf, W, H, x0, y0, x1, y1, rgb):
             buf[i] = r; buf[i+1] = g; buf[i+2] = b; buf[i+3] = 255
 
 def check_static_lints(shader_h, shader_v, readme_src):
-    print("[1/7] Static hygiene, SPIR-V validation, performance budget & README checks...")
+    print("[1/8] Static hygiene, SPIR-V validation, performance budget & README checks...")
     for label, src in (("blade-runner-bloom-h.glsl", shader_h), ("blade-runner-bloom-v.glsl", shader_v)):
         m = re.search(
             r"// BEGIN GENERATED PALETTE.*?\n(.*?)// END GENERATED PALETTE",
@@ -527,6 +532,83 @@ def peak_halo_delta(out_buf, W, H, bg_rgb, mask_rect):
                 mx = d
     return mx
 
+def check_light_shader(runner, td, shader_light):
+    print("[8/8] Verifying light ink-glow shader (native sRGB + linear sRGB FBO, theme-lock)...")
+    assert "pow(" not in re.sub(r"//.*", "", shader_light), "Unexpected pow() call in blade-runner-light-bloom.glsl"
+    m = re.search(r"// BEGIN GENERATED PALETTE.*?\n(.*?)// END GENERATED PALETTE", shader_light, re.S)
+    assert m, "Missing GENERATED PALETTE markers in blade-runner-light-bloom.glsl"
+    rest = shader_light[:m.start()] + shader_light[m.end():]
+    for name in re.findall(r"const\s+\w+\s+(\w+)\s*=", m.group(1)):
+        assert re.search(rf"\b{name}\b", rest), f"Unused generated constant in light shader: {name}"
+    gv = shutil.which("glslangValidator")
+    if gv:
+        for scale in ("1.0", "0.5", "0.75"):
+            fp = os.path.join(td, f"light_{scale}.frag")
+            with open(fp, "w") as f:
+                f.write(wrap_glsl(shader_light, version="450", bloom_scale=scale))
+            r = subprocess.run([gv, "-V", fp, "-o", fp + ".spv"], capture_output=True, text=True)
+            assert r.returncode == 0, f"glslangValidator failed for light BLOOM_SCALE={scale}:\n{r.stdout}\n{r.stderr}"
+
+    with open(PALETTE_LIGHT_PATH) as f:
+        light = {k: hex_to_u8(v) for k, v in re.findall(r'^\s*(\w+)\s*=\s*"(#[0-9A-Fa-f]{6})"', f.read(), re.M)}
+    lbg0, lbg1, lbg_dark = light["bg"], light["bg_highlight"], light["bg_dark"]
+    frag = wrap_glsl(shader_light, bloom_scale="1.0")
+    rect = (38, 30, 42, 48)
+    inks = ("teal", "pink", "coral", "red", "gold", "yellow", "blue", "ice")
+    neutral = ("fg", "fg_muted", "fg_dim", "gutter")
+
+    for srgb in (False, True):
+        mode = "sRGB-FBO" if srgb else "native"
+        blend = blend_linear if srgb else blend_srgb
+        # Theme-lock: other backgrounds (dark, near-canvas collisions) are bit-for-bit untouched.
+        for hx in ("#141A28", "#1E1E2E", "#FFFFFF", "#C8C4BC", "#DAD6CE"):
+            buf = make_canvas(80, 80, hex_to_u8(hx))
+            fill_rect(buf, 80, 80, *rect, light["teal"])
+            out = run_shader(runner, td, frag, buf, 80, 80, f"light_lock_{mode}_{hx[1:]}", srgb=srgb)
+            d = max_abs_diff(buf, out, check_alpha=True)
+            assert d == 0, f"light {mode}: non-light background {hx} altered (max diff {d}/255)"
+        # Blank canvases and neutral text never glow.
+        for bname, bg in (("BG0", lbg0), ("BG1", lbg1), ("BG_DARK", lbg_dark)):
+            buf = make_canvas(80, 80, bg)
+            out = run_shader(runner, td, frag, buf, 80, 80, f"light_blank_{mode}_{bname}", srgb=srgb)
+            assert max_abs_diff(buf, out, check_alpha=True) == 0, f"light {mode}: blank {bname} altered"
+        for name in neutral:
+            for bname, bg in (("BG0", lbg0), ("BG1", lbg1)):
+                buf = make_canvas(80, 80, bg)
+                fill_rect(buf, 80, 80, *rect, light[name])
+                out = run_shader(runner, td, frag, buf, 80, 80, f"light_neutral_{mode}_{name}_{bname}", srgb=srgb)
+                assert max_abs_diff(buf, out) == 0, f"light {mode}: neutral {name} on {bname} leaked glow"
+        # Ink glyphs are never modified; the halo around them must be visible.
+        for name in inks:
+            for bname, bg in (("BG0", lbg0), ("BG1", lbg1)):
+                buf = make_canvas(80, 80, bg)
+                fill_rect(buf, 80, 80, *rect, light[name])
+                out = run_shader(runner, td, frag, buf, 80, 80, f"light_ink_{mode}_{name}_{bname}", srgb=srgb)
+                for y in range(rect[1], rect[3]):
+                    for x in range(rect[0], rect[2]):
+                        i = (y * 80 + x) * 4
+                        assert out[i:i+4] == buf[i:i+4], f"light {mode}: {name} glyph pixel altered at ({x},{y})"
+                peak = peak_halo_delta(out, 80, 80, bg, rect)
+                assert peak >= 3, f"light {mode}: {name} on {bname} halo too weak ({peak}/255)"
+
+    # Linear-blended AA through the sRGB FBO must track native sRGB-blended AA. The single-pass halo
+    # is gathered with hardware bilinear taps, which filter in linear light under an sRGB FBO, so a
+    # few-percent halo-strength difference (<= 16/255) is inherent; ink/canvas pixels stay exact.
+    worst = 0
+    for name in inks:
+        for bname, bg in (("BG0", lbg0), ("BG1", lbg1)):
+            for t in (1.0,):  # AA mid-tones differ by pipeline (linear vs sRGB blend), so compare solid ink only
+                b_lin = make_canvas(80, 80, bg)
+                fill_rect(b_lin, 80, 80, *rect, blend_linear(bg, light[name], t))
+                o_lin = run_shader(runner, td, frag, b_lin, 80, 80, f"light_par_lin_{name}_{bname}_{t}", srgb=True)
+                b_nat = make_canvas(80, 80, bg)
+                fill_rect(b_nat, 80, 80, *rect, blend_srgb(bg, light[name], t))
+                o_nat = run_shader(runner, td, frag, b_nat, 80, 80, f"light_par_nat_{name}_{bname}_{t}", srgb=False)
+                hd = max_halo_diff(o_lin, o_nat, 80, 80, rect)
+                worst = max(worst, hd)
+                assert hd <= 16, f"light sRGB-FBO {name} on {bname} t={t} diverged from native sRGB ({hd}/255 > 16/255)"
+    print(f"    light sRGB-FBO vs native halo parity ({len(inks)} inks x 2 bg, solid): worst {worst}/255")
+
 def main():
     with open(SHADER_H_PATH) as f:
         shader_h = f.read()
@@ -534,6 +616,8 @@ def main():
         shader_v = f.read()
     with open(README_PATH) as f:
         readme_src = f.read()
+    with open(SHADER_LIGHT_PATH) as f:
+        shader_light = f.read()
 
     check_static_lints(shader_h, shader_v, readme_src)
     bg0, bg1, tinted_surfs, glowing_tokens = parse_palette_tokens(shader_h)
@@ -546,8 +630,8 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         runner = build_runner(td)
 
-        # [2/7] Compile & run chained 2-pass pipeline at BLOOM_SCALE = 1.0, 0.5, 0.75
-        print("[2/7] Compiling & executing 2-pass GLSL at BLOOM_SCALE = 1.0, 0.5, 0.75...")
+        # [2/8] Compile & run chained 2-pass pipeline at BLOOM_SCALE = 1.0, 0.5, 0.75
+        print("[2/8] Compiling & executing 2-pass GLSL at BLOOM_SCALE = 1.0, 0.5, 0.75...")
         tiny = make_canvas(32, 32, bg0)
         for scale in ("1.0", "0.5", "0.75"):
             fh = wrap_glsl(shader_h, bloom_scale=scale)
@@ -555,8 +639,8 @@ def main():
             out = run_2pass(runner, td, fh, fv, tiny, 32, 32, f"scale_{scale}")
             assert max_abs_diff(tiny, out, check_alpha=True) == 0, f"Blank BG0 altered at BLOOM_SCALE={scale}"
 
-        # [3/7] Strict theme-locking on non-Blade-Runner background (including alpha preservation!)
-        print("[3/7] Verifying strict theme-locking (RGB + alpha) on non-Blade-Runner themes...")
+        # [3/8] Strict theme-locking on non-Blade-Runner background (including alpha preservation!)
+        print("[3/8] Verifying strict theme-locking (RGB + alpha) on non-Blade-Runner themes...")
         frag_h_2x = wrap_glsl(shader_h, bloom_scale="1.0")
         frag_v_2x = wrap_glsl(shader_v, bloom_scale="1.0")
         ref_2x = wrap_glsl(ref_shader_src, bloom_scale="1.0")
@@ -568,8 +652,8 @@ def main():
         out = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf, 80, 80, "themelock")
         assert max_abs_diff(buf, out, check_alpha=True) == 0, "Shader altered non-Blade-Runner theme!"
 
-        # [4/7] Zero false bloom on all 17 BG surfaces & all 6 non-glowing tokens
-        print("[4/7] Verifying zero false bloom across 17 surfaces & 6 non-glowing tokens...")
+        # [4/8] Zero false bloom on all 17 BG surfaces & all 6 non-glowing tokens
+        print("[4/8] Verifying zero false bloom across 17 surfaces & 6 non-glowing tokens...")
         all_surfs = [("BG0", bg0), ("BG1", bg1), ("BG_DARK", hex_to_u8("#101520"))] + tinted_surfs
         for name, rgb in all_surfs:
             buf = make_canvas(80, 80, rgb)
@@ -611,8 +695,8 @@ def main():
                 limit = 1 if (name == "link_uri" and bg_name == "BG1") else 0
                 assert d <= limit, f"Non-glowing token {name} on {bg_name} leaked bloom (max diff {d}/255)"
 
-        # [5/7] Full 16-token glowing sweep on BG0 vs CursorLine (BG1) at t=1.0 and t=0.50
-        print("[5/7] Sweeping all 16 glowing tokens on BG0 & CursorLine (BG1) at t=1.0 and t=0.50...")
+        # [5/8] Full 16-token glowing sweep on BG0 vs CursorLine (BG1) at t=1.0 and t=0.50
+        print("[5/8] Sweeping all 16 glowing tokens on BG0 & CursorLine (BG1) at t=1.0 and t=0.50...")
         for name, rgb in glowing_tokens:
             min_peak = 3 if name == "C_BLUE" else 10
             for t in (1.0, 0.50):
@@ -635,8 +719,8 @@ def main():
                     bg1_err = max_abs_diff(o1, o1_ref)
                     assert bg1_err <= 4, f"{name} CursorLine (BG1) t=0.50 diverged from dense ref ({bg1_err}/255 > 4/255)"
 
-        # [6/7] Worst-case local peak error vs dense 615-tap reference (2x) and 1x1 reference (1x)
-        print("[6/7] Checking worst-case vertical/horizontal strokes, dots & odd viewports vs dense ref...")
+        # [6/8] Worst-case local peak error vs dense 615-tap reference (2x) and 1x1 reference (1x)
+        print("[6/8] Checking worst-case vertical/horizontal strokes, dots & odd viewports vs dense ref...")
         cases_2x = [
             ("bar_teal_2x18",  (39, 31, 41, 49), hex_to_u8("#72E7CC")),
             ("hbar_teal_18x2", (31, 39, 49, 41), hex_to_u8("#72E7CC")),
@@ -717,8 +801,8 @@ def main():
             print(f"    2x {tag_yf:15s} : max local error = {err_yf}/255")
             assert err_yf <= 4, f"2x {tag_yf} error too large ({err_yf}/255 > 4/255)"
 
-        # [7/7] Linux/macOS linear-blending pipeline (GL_SRGB8_ALPHA8 + GL_FRAMEBUFFER_SRGB)
-        print("[7/7] Verifying linear-blending sRGB FBO pipeline (Ghostty Linux default)...")
+        # [7/8] Linux/macOS linear-blending pipeline (GL_SRGB8_ALPHA8 + GL_FRAMEBUFFER_SRGB)
+        print("[7/8] Verifying linear-blending sRGB FBO pipeline (Ghostty Linux default)...")
         # Include 1-LSB dark navy neighbors (#151B28..#1C2335) and closest linearized collisions (#475163, #4F5A6E)
         for hx in ("#000000", "#1E1E2E", "#282A36", "#020305", "#151B28", "#131928", "#111620", "#0F1420", "#1A2335", "#1C2335", "#4F596E", "#4F5A6E", "#475163"):
             buf_u = make_canvas(80, 80, hex_to_u8(hx))
@@ -855,7 +939,9 @@ def main():
             print(f"    sRGB-FBO anchor-collision ({col_hex}): peak halo = +{p_col}/255")
             assert p_col >= 15, f"sRGB-FBO anchor-collision ({col_hex}) broke linear detection (peak={p_col})"
 
-    print("ALL 2-PASS SHADER VERIFICATION CHECKS PASSED.")
+        check_light_shader(runner, td, shader_light)
+
+    print("ALL SHADER VERIFICATION CHECKS PASSED.")
 
 if __name__ == "__main__":
     main()
