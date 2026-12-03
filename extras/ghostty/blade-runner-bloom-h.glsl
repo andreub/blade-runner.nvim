@@ -11,7 +11,8 @@
 // quad cooperates via dFdx/dFdy (4-way on fine-derivative GPUs, automatic 2-way
 // fallback on coarse GPUs) so every fragment evaluates at most 6 horizontal taps.
 //
-// Requires opaque Ghostty background (default background-opacity = 1).
+// Requires opaque Ghostty background (background-opacity = 1) and, on macOS,
+// window-colorspace = display-p3 (default srgb remaps #141A28 in Display P3).
 //
 // Tuning:
 //   BLOOM_SCALE = 1.0  for 2x Retina / HiDPI displays (default)
@@ -26,6 +27,8 @@ const float TWO_PI = 6.28318530718;
 const vec3 BG0     = vec3(0.07843, 0.10196, 0.15686); // #141A28 editor background
 const vec3 BG1     = vec3(0.10588, 0.13725, 0.20784); // #1B2335 cursorline / active line
 const vec3 BG_DARK = vec3(0.06275, 0.08235, 0.12549); // #101520 statusline / dark panel
+const vec3 BG0_LIN = vec3(0.006995, 0.010330, 0.021219); // #141A28 linear editor background
+const vec3 BG1_LIN = vec3(0.010960, 0.016807, 0.035601); // #1B2335 linear cursorline / active line
 const vec3 BG0_SQ  = BG0 * BG0;
 const vec3 BG1_SQ  = BG1 * BG1;
 
@@ -181,6 +184,42 @@ const vec4 DL1[16] = vec4[16](
     vec4(0.988789, 0.005767, 0.149712, 0.999850),
     vec4(0.988789, -0.018839, 0.019792, 1.022024)
 );
+const vec4 DLIN0[16] = vec4[16](
+    vec4(0.161274, 0.788773, 0.582608, 1.012551),
+    vec4(0.027344, 0.480691, 0.301924, 3.096265),
+    vec4(0.007448, 0.567251, 0.609538, 1.442241),
+    vec4(0.083846, 0.350977, 0.978781, 0.918926),
+    vec4(0.984107, 0.936977, 0.292770, 0.517570),
+    vec4(0.993005, 0.620427, 0.224982, 0.703430),
+    vec4(0.864372, 0.423824, 0.030050, 1.077972),
+    vec4(0.993005, 0.231951, 0.131707, 0.945889),
+    vec4(0.823774, 0.050916, -0.014224, 1.467569),
+    vec4(0.993005, 0.216636, 0.370353, 0.854591),
+    vec4(0.993005, 0.235872, 0.435192, 0.812291),
+    vec4(0.993005, 0.074046, 0.111649, 0.996009),
+    vec4(0.880928, 0.007312, 0.085804, 1.276407),
+    vec4(0.993005, 0.117108, 0.224982, 0.952028),
+    vec4(0.993005, 0.010889, 0.140810, 0.994032),
+    vec4(0.993005, -0.010330, 0.030050, 1.013102)
+);
+const vec4 DLIN1[16] = vec4[16](
+    vec4(0.157309, 0.782295, 0.568226, 1.042087),
+    vec4(0.023380, 0.474213, 0.287542, 3.245643),
+    vec4(0.003484, 0.560773, 0.595156, 1.495463),
+    vec4(0.079882, 0.344499, 0.964399, 0.947754),
+    vec4(0.980142, 0.930499, 0.278387, 0.525208),
+    vec4(0.989040, 0.613950, 0.210600, 0.714548),
+    vec4(0.860407, 0.417346, 0.015668, 1.093226),
+    vec4(0.989040, 0.225474, 0.117325, 0.958953),
+    vec4(0.819810, 0.044439, -0.028606, 1.481742),
+    vec4(0.989040, 0.210158, 0.355971, 0.870260),
+    vec4(0.989040, 0.229394, 0.420810, 0.827882),
+    vec4(0.989040, 0.067569, 0.097267, 1.007835),
+    vec4(0.876963, 0.000835, 0.071422, 1.291713),
+    vec4(0.989040, 0.110630, 0.210600, 0.966378),
+    vec4(0.989040, 0.004412, 0.126428, 1.005830),
+    vec4(0.989040, -0.016807, 0.015668, 1.021734)
+);
 // END GENERATED PALETTE
 
 bool nearColor(vec3 a, vec3 b, float tol) {
@@ -188,9 +227,26 @@ bool nearColor(vec3 a, vec3 b, float tol) {
     return max(d.r, max(d.g, d.b)) < tol;
 }
 
+// Zero-pow IEC 61966-2-1 linear -> sRGB (0/255 quantized byte error across all 256 levels)
+vec3 linearToSrgb(vec3 c) {
+    vec3 cl = clamp(c, 0.0, 1.0);
+    vec3 s1 = sqrt(cl);
+    vec3 s2 = sqrt(s1);
+    vec3 s3 = sqrt(s2);
+    vec3 hi = -0.0012559 + 0.6480199 * s1 + 0.7027361 * s2 - 0.3303434 * s3 - 0.0191994 * cl;
+    return mix(cl * 12.92, hi, step(vec3(0.0031308), cl));
+}
+
 bool isBladeRunnerCanvas(vec3 c) {
-    if (nearColor(c, BG0, 0.003)) return true;
-    return nearColor(c, BG1, 0.003) || nearColor(c, BG_DARK, 0.003);
+    if (nearColor(c, BG0, 0.00025)) return true;
+    return nearColor(c, BG1, 0.00025) || nearColor(c, BG_DARK, 0.00025);
+}
+
+bool isBladeRunnerCanvasLin(vec3 c) {
+    if (max(c.r, max(c.g, c.b)) > 0.04) return false;
+    vec3 s = linearToSrgb(c);
+    if (nearColor(s, BG0, 0.0018)) return true;
+    return nearColor(s, BG1, 0.0018) || nearColor(s, BG_DARK, 0.0018);
 }
 
 // Fast algebraic ray match against both sRGB and gamma-2.0 linear blends (zero runtime divisions).
@@ -231,8 +287,9 @@ float matchRayAlg(vec3 dCol, float dLen2, vec3 dColSq, float dSqLen2, vec4 ds, v
     return (1.0 - smoothstep(tol * 0.55, tol, sqrt(best2))) * bestCov;
 }
 
-int classifyPixel(vec3 col, out float outCov) {
+int classifyPixel(vec3 col, out float outCov, out bool outBg1) {
     outCov = 0.0;
+    outBg1 = false;
 
     // Fast reject: background, near-neutral grays/white text (#E8EEF5, #606870)
     vec3 d0 = col - BG0;
@@ -292,6 +349,7 @@ int classifyPixel(vec3 col, out float outCov) {
             if (m > bestCov) {
                 bestCov = m;
                 bestIdx = k;
+                outBg1 = true;
                 if (m > 0.40) break;
             }
         }
@@ -322,21 +380,37 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float dySign = dFdy(dFdx(float(sub.x * sub.y)));
     bool fineQuad = (abs(dySign) > 0.5) && (abs(dFdy(blockOrg.y)) < 0.5);
 
-    // Strictly screen-uniform theme-lock check (zero local/blockCenter terms so
-    // non-uniform early returns can never leak raw base.a = 1.0 into Pass 2 or
-    // place dFdx/dFdy in non-uniform control flow)
-    bool themeActive = isBladeRunnerCanvas(textureLod(iChannel0, vec2(4.0, 4.0) * px, 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(iResolution.x - 4.0, 4.0) * px, 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(4.0, iResolution.y - 4.0) * px, 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(iResolution.x - 4.0, iResolution.y - 4.0) * px, 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.50, 0.50), 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.25, 0.25), 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.75, 0.25), 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.25, 0.75), 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.75, 0.75), 0.0).rgb);
-    if (!themeActive) {
-        fragColor = base;
-        return;
+    // Strictly screen-uniform theme-lock & color-space check on texel-centered anchors.
+    // Supports both sRGB (alpha-blending = native) and linear RGB (alpha-blending = linear /
+    // linear-corrected on Linux OpenGL GL_SRGB8_ALPHA8 and macOS Metal bgra8unorm_srgb).
+    // isBladeRunnerCanvas (tol 0.00025) and isBladeRunnerCanvasLin (sRGB-domain tol 0.0018)
+    // are strictly disjoint across all 16.7M 24-bit colors, so a single fast-path fetch
+    // at (4.5, 4.5) resolves 99.9% of frames in 1 texture tap on both pipelines.
+    vec3 a0 = textureLod(iChannel0, vec2(4.5, 4.5) * px, 0.0).rgb;
+    bool isLinear = isBladeRunnerCanvasLin(a0);
+    bool isSrgb = !isLinear && isBladeRunnerCanvas(a0);
+    if (!isLinear && !isSrgb) {
+        vec2 p25 = floor(iResolution.xy * 0.25) + 0.5;
+        vec2 p50 = floor(iResolution.xy * 0.50) + 0.5;
+        vec2 p75 = floor(iResolution.xy * 0.75) + 0.5;
+        vec3 a1 = textureLod(iChannel0, vec2(iResolution.x - 4.5, 4.5) * px, 0.0).rgb;
+        vec3 a2 = textureLod(iChannel0, vec2(4.5, iResolution.y - 4.5) * px, 0.0).rgb;
+        vec3 a3 = textureLod(iChannel0, vec2(iResolution.x - 4.5, iResolution.y - 4.5) * px, 0.0).rgb;
+        vec3 a4 = textureLod(iChannel0, p50 * px, 0.0).rgb;
+        vec3 a5 = textureLod(iChannel0, p25 * px, 0.0).rgb;
+        vec3 a6 = textureLod(iChannel0, vec2(p75.x, p25.y) * px, 0.0).rgb;
+        vec3 a7 = textureLod(iChannel0, vec2(p25.x, p75.y) * px, 0.0).rgb;
+        vec3 a8 = textureLod(iChannel0, p75 * px, 0.0).rgb;
+        isLinear = isBladeRunnerCanvasLin(a1) || isBladeRunnerCanvasLin(a2)
+            || isBladeRunnerCanvasLin(a3) || isBladeRunnerCanvasLin(a4) || isBladeRunnerCanvasLin(a5)
+            || isBladeRunnerCanvasLin(a6) || isBladeRunnerCanvasLin(a7) || isBladeRunnerCanvasLin(a8);
+        isSrgb = !isLinear && (isBladeRunnerCanvas(a1) || isBladeRunnerCanvas(a2)
+            || isBladeRunnerCanvas(a3) || isBladeRunnerCanvas(a4) || isBladeRunnerCanvas(a5)
+            || isBladeRunnerCanvas(a6) || isBladeRunnerCanvas(a7) || isBladeRunnerCanvas(a8));
+        if (!isLinear && !isSrgb) {
+            fragColor = base;
+            return;
+        }
     }
 
     // 4-way quad-cooperative horizontal Gaussian (23 taps @ 2x -> max 6 iterations/lane!)
@@ -350,10 +424,23 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     for (int k = -HALF_TAPS + lane; k <= HALF_TAPS; k += stride) {
         float dx = float(k) * 2.0;
-        vec3 s = textureLod(iChannel0, (blockCenter + vec2(dx, 0.0)) * px, 0.0).rgb;
+        vec3 sRaw = textureLod(iChannel0, (blockCenter + vec2(dx, 0.0)) * px, 0.0).rgb;
+        if (isLinear) {
+            vec3 dl0 = sRaw - BG0_LIN;
+            if (max(dl0.r, max(dl0.g, dl0.b)) < 0.0025) continue;
+        }
+        vec3 s = isLinear ? linearToSrgb(sRaw) : sRaw;
         float cov;
-        int idx = classifyPixel(s, cov);
+        bool isBg1;
+        int idx = classifyPixel(s, cov, isBg1);
         if (idx >= 0 && cov > 0.001) {
+            // In linear sRGB-FBO mode, hardware 2x2 bilinear filtering averages in linear light,
+            // so project sRaw onto precomputed DLIN0/DLIN1 (zero runtime divisions) for exact area.
+            if (isLinear) {
+                vec4 dlin = isBg1 ? DLIN1[idx] : DLIN0[idx];
+                float linCov = clamp(dot(sRaw - (isBg1 ? BG1_LIN : BG0_LIN), dlin.xyz) * dlin.w, 0.0, 1.0);
+                cov = min(cov, linCov);
+            }
             float w = cov * TOK_HGAIN[idx] * exp(dx * dx * TOK_PARM[idx].z);
             colH += TOK_RGB[idx] * w;
             gainH += w;

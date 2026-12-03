@@ -69,12 +69,12 @@ custom-shader = shaders/blade-runner-bloom-h.glsl
 custom-shader = shaders/blade-runner-bloom-v.glsl
 custom-shader-animation = false
 
-# macOS only:
+# macOS only (window-colorspace = display-p3 is required for bloom activation):
 font-thicken = true
 window-colorspace = display-p3
 ```
 
-- **Theme-scoped activation:** The shader activates only when the Blade Runner background (`#141A28`) is on screen, leaving other Ghostty themes unaffected.
+- **Theme-scoped activation:** The shader activates only when the Blade Runner background (`#141A28`) is on screen, leaving other Ghostty themes unaffected. Requires an opaque background (`background-opacity = 1`) and, on macOS, `window-colorspace = display-p3` (Ghostty's default `srgb` remaps `#141A28` in Display P3).
 - **Non-Retina (`1x`) displays:** Set `BLOOM_SCALE` to `0.5` at the top of both `blade-runner-bloom-h.glsl` and `blade-runner-bloom-v.glsl` for crisp halation on standard-DPI monitors.
 - **`tmux` inside Ghostty:** Enable 24-bit truecolor passthrough (e.g. `set -ag terminal-features ",*:RGB"`) so `#141A28` and exact syntax hexes reach the shader.
 
@@ -159,5 +159,5 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 </p>
 
 <p align="center">
-  <sub>Blade Runner is based on the great <a href="https://github.com/AhmedAbdulrahman/aylin-vscode-theme/tree/da194569ecd5c8cb5414a0365a55a16710d4d925">Aylin</a> theme.<br>Companion to <a href="https://github.com/alibi85/blade-runner-zed">Blade Runner for Zed</a></sub>
+  <sub>Companion to <a href="https://github.com/alibi85/blade-runner-zed">Blade Runner for Zed</a><br>Blade Runner is based on the great <a href="https://github.com/AhmedAbdulrahman/aylin-vscode-theme">Aylin</a> theme.</sub>
 </p>
