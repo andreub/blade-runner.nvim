@@ -46,9 +46,10 @@ In Lua, `require("blade-runner").load("light")` loads it directly. Its palette
 lives in `lua/blade-runner/light/palette.lua`. `setup()` options apply to both
 variants.
 
-Neovim with `lazy.nvim` (same spec as |blade-runner-setup|, light scheme):
+Neovim with `lazy.nvim` (same file as |blade-runner-setup|, in
+`~/.config/nvim/lua/plugins/blade-runner.lua`, loading the light scheme):
 >lua
-    {
+    return {
       "andreub/blade-runner.nvim",
       lazy = false,
       priority = 1000,
@@ -92,9 +93,11 @@ shader on non-Retina (1x) displays.
 in `lua/blade-runner/config.lua`. Calling `setup()` is optional; defaults are
 used when `:colorscheme blade-runner` is invoked directly.
 
-Example with `lazy.nvim`:
+Example with `lazy.nvim`, saved as
+`~/.config/nvim/lua/plugins/blade-runner.lua` (each file in `lua/plugins/`
+returns one plugin spec):
 >lua
-    {
+    return {
       "andreub/blade-runner.nvim",
       lazy = false,
       priority = 1000,
@@ -111,6 +114,23 @@ Example with `lazy.nvim`:
       end,
     }
 <
+                                                     *blade-runner-lazy-setup*
+Without an existing Neovim config, create `~/.config/nvim/lua/plugins/` and an
+`~/.config/nvim/init.lua` that installs lazy.nvim and loads that folder:
+>lua
+    local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+    if not vim.uv.fs_stat(lazypath) then
+      vim.fn.system({ "git", "clone", "--filter=blob:none",
+        "https://github.com/folke/lazy.nvim.git", "--branch=stable",
+        lazypath })
+    end
+    vim.opt.rtp:prepend(lazypath)
+
+    vim.opt.termguicolors = true
+    require("lazy").setup({ spec = { { import = "plugins" } } })
+<
+The first `nvim` start installs lazy.nvim and the colorscheme.
+
 ==============================================================================
 4. OPTIONS                                              *blade-runner-options*
 

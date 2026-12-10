@@ -24,8 +24,10 @@ _Exact same palette rendered without a GPU shader — representative of MacVim, 
 <details open>
 <summary><strong>Neovim</strong> (<code>lazy.nvim</code>)</summary>
 
+Save this spec as `~/.config/nvim/lua/plugins/blade-runner.lua` (each file in `lua/plugins/` returns one plugin spec; LazyVim and most lazy.nvim configs load that folder automatically):
+
 ```lua
-{
+return {
   "andreub/blade-runner.nvim",
   lazy = false,
   priority = 1000,
@@ -42,6 +44,27 @@ _Exact same palette rendered without a GPU shader — representative of MacVim, 
   end,
 }
 ```
+
+**No Neovim config yet?** Create the folders and an `~/.config/nvim/init.lua` that installs lazy.nvim on first start and loads `lua/plugins/`:
+
+```bash
+mkdir -p ~/.config/nvim/lua/plugins
+```
+
+```lua
+-- ~/.config/nvim/init.lua
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+if not vim.uv.fs_stat(lazypath) then
+  vim.fn.system({ "git", "clone", "--filter=blob:none",
+    "https://github.com/folke/lazy.nvim.git", "--branch=stable", lazypath })
+end
+vim.opt.rtp:prepend(lazypath)
+
+vim.opt.termguicolors = true
+require("lazy").setup({ spec = { { import = "plugins" } } })
+```
+
+Then add the spec file above and run `nvim`: the first start installs lazy.nvim and the theme.
 
 Calling `setup()` is optional — `:colorscheme blade-runner` works out of the box with default options. See `:help blade-runner` for full documentation.
 
@@ -85,10 +108,10 @@ window-colorspace = display-p3
 
 A daylight counterpart with the same syntax roles. Inks are deepened so every syntax color reaches WCAG AA (≥ 4.5:1) on the `#F3F1EC` background. It ships in the same repository as the dark theme, so the install steps are the same; only the colorscheme name and the Ghostty files change.
 
-**Neovim** (`lazy.nvim`): use the same plugin spec as the dark theme and load the light variant:
+**Neovim** (`lazy.nvim`): same file as the dark theme, `~/.config/nvim/lua/plugins/blade-runner.lua` (see the Neovim section for a fresh config), loading the light variant:
 
 ```lua
-{
+return {
   "andreub/blade-runner.nvim",
   lazy = false,
   priority = 1000,
