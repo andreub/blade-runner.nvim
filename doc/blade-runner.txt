@@ -25,66 +25,56 @@ bloom shader constants, and the README palette table) are generated via
 ==============================================================================
 2. USAGE                                                  *blade-runner-usage*
 
-Enable the colorscheme without calling `setup()`:
->vim
-    colorscheme blade-runner
-<
-Or configure options before loading the colorscheme in Lua:
+Recommended: follow the system's light/dark setting. The dark scheme
+(`blade-runner`) is used when 'background' is "dark", the light scheme
+(`blade-runner-light`) when it is "light", and the scheme swaps whenever
+'background' changes (see |blade-runner-follow_background|).
+
+Neovim (Lua):
 >lua
-    require("blade-runner").setup({
-      transparent = false,
-    })
+    require("blade-runner").setup({ follow_background = true })
     vim.cmd.colorscheme("blade-runner")
 <
-                                                        *blade-runner-light*
-A light variant with the same syntax roles, inks deepened for a pale
-background (WCAG AA on `bg`), is available as a separate colorscheme:
->vim
-    colorscheme blade-runner-light
-<
-In Lua, `require("blade-runner").load("light")` loads it directly. Its palette
-lives in `lua/blade-runner/light/palette.lua`. `setup()` options apply to both
-variants.
-
-Neovim with `lazy.nvim` (same file as |blade-runner-setup|, in
-`~/.config/nvim/lua/plugins/blade-runner.lua`, loading the light scheme):
->lua
-    return {
-      "andreub/blade-runner.nvim",
-      lazy = false,
-      priority = 1000,
-      opts = {},
-      config = function(_, opts)
-        require("blade-runner").setup(opts)
-        vim.cmd.colorscheme("blade-runner-light")
-      end,
-    }
-<
-Vim 9 / MacVim: install the package as in |blade-runner-vim|, then in
-`~/.vimrc` or `~/.gvimrc`:
+Vim 9 / MacVim (`~/.vimrc` or `~/.gvimrc`):
 >vim
     syntax on
     set termguicolors
-    colorscheme blade-runner-light
+    let g:blade_runner_follow_background = 1
+    colorscheme blade-runner
 <
-Ghostty: copy the light theme and the optional ink glow shader (from a repo
-checkout, or from `~/.local/share/nvim/lazy/blade-runner.nvim/`):
->sh
-    mkdir -p ~/.config/ghostty/themes ~/.config/ghostty/shaders
-    cp extras/ghostty/blade-runner-light ~/.config/ghostty/themes/
-    cp extras/ghostty/blade-runner-light-bloom.glsl ~/.config/ghostty/shaders/
-<
-Then add to `~/.config/ghostty/config` and reload Ghostty:
+Neovim sets 'background' from the terminal's background color at start and
+the scheme re-checks it on focus; MacVim follows the macOS appearance live;
+terminal Vim re-checks on focus (tmux: `set -g focus-events on`). The terminal
+must change its background with the system too. Ghostty
+(`~/.config/ghostty/config`, themes and shaders copied from `extras/ghostty/`
+into `~/.config/ghostty/themes/` and `~/.config/ghostty/shaders/`):
 >
-    theme = blade-runner-light
+    theme = light:blade-runner-light,dark:blade-runner
+    custom-shader = shaders/blade-runner-bloom-h.glsl
+    custom-shader = shaders/blade-runner-bloom-v.glsl
     custom-shader = shaders/blade-runner-light-bloom.glsl
     custom-shader-animation = false
+    window-colorspace = display-p3
 <
-To follow the system appearance, use
-`theme = light:blade-runner-light,dark:blade-runner` and list the dark bloom
-shaders too; each shader only acts on its own theme. On macOS also set
-`window-colorspace = display-p3`. Set `BLOOM_SCALE` to `0.5` at the top of the
-shader on non-Retina (1x) displays.
+Each shader only acts on its own theme's background, so listing all three is
+safe. `window-colorspace = display-p3` is for macOS only. Set `BLOOM_SCALE` to
+`0.5` at the top of each shader on non-Retina (1x) displays. Switch by hand
+with `:set background=light` or `:set background=dark`.
+
+Dark or light only: leave following off (the default) and load one scheme:
+>vim
+    colorscheme blade-runner
+    colorscheme blade-runner-light
+<
+In Ghostty use `theme = blade-runner` or `theme = blade-runner-light` and keep
+only that theme's shaders (`-bloom-h` + `-bloom-v` for dark, `-light-bloom`
+for light).
+
+                                                        *blade-runner-light*
+The light variant has the same syntax roles, with inks deepened for a pale
+background (WCAG AA on `bg`). In Lua, `require("blade-runner").load("light")`
+loads it directly. Its palette lives in `lua/blade-runner/light/palette.lua`.
+`setup()` options apply to both variants.
 
 ==============================================================================
 3. CONFIGURATION                                          *blade-runner-setup*
@@ -103,6 +93,7 @@ returns one plugin spec):
       lazy = false,
       priority = 1000,
       opts = {
+        follow_background = true,
         rainbow_brackets = true,
         sql_strings = true,
         transparent = false,

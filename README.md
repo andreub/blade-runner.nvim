@@ -21,6 +21,8 @@ _Exact same palette rendered without a GPU shader — representative of MacVim, 
 
 ## Installation
 
+The recommended setup follows your system's light/dark setting: the dark theme (`blade-runner`) when the system is dark and the light theme (`blade-runner-light`) when it is light, in Neovim, Vim, MacVim and Ghostty. Each section below starts with that setup; dark-only and light-only setups follow it.
+
 <details open>
 <summary><strong>Neovim</strong> (<code>lazy.nvim</code>)</summary>
 
@@ -38,12 +40,12 @@ return {
   lazy = false,
   priority = 1000,
   opts = {
-    rainbow_brackets = true, -- Tree-sitter bracket colors
-    sql_strings = true,      -- bold SQL keywords inside strings
-    transparent = false,     -- keep false if using Ghostty bloom shader (#141A28 check)
-    terminal_colors = true,  -- set vim.g.terminal_color_0..15
-    on_highlights = nil,     -- function(highlights, palette) end
-    follow_background = false, -- load the variant matching 'background' (see below)
+    follow_background = true, -- dark or light theme from 'background' (follows the system)
+    rainbow_brackets = true,  -- Tree-sitter bracket colors
+    sql_strings = true,       -- bold SQL keywords inside strings
+    transparent = false,      -- keep false if using Ghostty bloom shader (#141A28 check)
+    terminal_colors = true,   -- set vim.g.terminal_color_0..15
+    on_highlights = nil,      -- function(highlights, palette) end
   },
   config = function(_, opts)
     require("blade-runner").setup(opts)
@@ -69,45 +71,37 @@ require("lazy").setup({ spec = { { import = "plugins" } } })
 
 4. Run `nvim`: the first start installs lazy.nvim and the theme.
 
-Calling `setup()` is optional — `:colorscheme blade-runner` works out of the box with default options. See `:help blade-runner` for full documentation.
+How the switch works: with `follow_background = true`, the theme loads the variant that matches Neovim's `'background'` option and swaps it whenever `'background'` changes. Neovim sets `'background'` from the terminal's background color at start, and the theme checks again each time the window regains focus. So the terminal must change its background with the system too: in Ghostty, use the setup below. To switch by hand: `:set background=light` or `:set background=dark`.
 
-#### Follow the system light/dark setting
+**Dark or light only:** set `follow_background = false` (the default) and pick the colorscheme: `vim.cmd.colorscheme("blade-runner")` or `vim.cmd.colorscheme("blade-runner-light")`.
 
-Opt-in. With it on, `colorscheme blade-runner` (or `blade-runner-light`) loads the variant that matches `'background'`, and loads the other one whenever `'background'` changes.
-
-- Neovim: `opts = { follow_background = true }` and `vim.cmd.colorscheme("blade-runner")`.
-- Vim / MacVim: `let g:blade_runner_follow_background = 1` in your vimrc, before `colorscheme blade-runner`.
-
-How `'background'` gets updated:
-
-- Neovim sets it from the terminal's background colour at start, and this theme re-checks it on focus.
-- MacVim follows the macOS appearance live.
-- Terminal Vim re-checks on focus, which needs `FocusGained` support (for tmux: `set -g focus-events on`).
-- Ghostty: use `theme = light:blade-runner-light,dark:blade-runner` so the terminal background flips with the system.
-- Manual switch: `:set background=light` / `:set background=dark`.
+Calling `setup()` is optional — `:colorscheme blade-runner` works out of the box with default options (dark only). See `:help blade-runner` for full documentation.
 
 </details>
 
 <details open>
-<summary><strong>Ghostty</strong> (Theme + Optional GPU Bloom Shader)</summary>
+<summary><strong>Ghostty</strong> (Themes + Optional GPU Bloom Shaders)</summary>
 
-Copy [`extras/ghostty/blade-runner`](extras/ghostty/blade-runner) and the optional two-pass bloom shaders ([`blade-runner-bloom-h.glsl`](extras/ghostty/blade-runner-bloom-h.glsl) + [`blade-runner-bloom-v.glsl`](extras/ghostty/blade-runner-bloom-v.glsl)) into `~/.config/ghostty/` (from a repo checkout, or from `~/.local/share/nvim/lazy/blade-runner.nvim/` if already installed via `lazy.nvim`):
+Copy both themes and the optional glow shaders into `~/.config/ghostty/` (from a repo checkout, or from `~/.local/share/nvim/lazy/blade-runner.nvim/` if already installed via `lazy.nvim`). The dark theme uses a two-pass neon bloom ([`blade-runner-bloom-h.glsl`](extras/ghostty/blade-runner-bloom-h.glsl) + [`blade-runner-bloom-v.glsl`](extras/ghostty/blade-runner-bloom-v.glsl)); the light theme uses a single-pass ink glow ([`blade-runner-light-bloom.glsl`](extras/ghostty/blade-runner-light-bloom.glsl)), where saturated syntax inks cast a soft tinted halo on the paper while the glyphs stay crisp.
 
 ```bash
 mkdir -p ~/.config/ghostty/themes ~/.config/ghostty/shaders
-cp extras/ghostty/blade-runner ~/.config/ghostty/themes/
-cp extras/ghostty/blade-runner-bloom-h.glsl extras/ghostty/blade-runner-bloom-v.glsl ~/.config/ghostty/shaders/
+cp extras/ghostty/blade-runner extras/ghostty/blade-runner-light ~/.config/ghostty/themes/
+cp extras/ghostty/blade-runner-bloom-h.glsl extras/ghostty/blade-runner-bloom-v.glsl \
+   extras/ghostty/blade-runner-light-bloom.glsl ~/.config/ghostty/shaders/
 ```
 
 Add to `~/.config/ghostty/config` and reload Ghostty:
 
 ```ini
-theme = blade-runner
+# Follow the system: light theme by day, dark theme at night
+theme = light:blade-runner-light,dark:blade-runner
 
-# Optional: enable neon syntax bloom (macOS & Linux)
+# Optional: neon glow for both themes (macOS & Linux)
 # Remove or comment out these lines to return to the crisp palette
 custom-shader = shaders/blade-runner-bloom-h.glsl
 custom-shader = shaders/blade-runner-bloom-v.glsl
+custom-shader = shaders/blade-runner-light-bloom.glsl
 custom-shader-animation = false
 
 # macOS only (window-colorspace = display-p3 is required for bloom activation):
@@ -115,85 +109,16 @@ font-thicken = true
 window-colorspace = display-p3
 ```
 
-- **Theme-scoped activation:** The shader activates only when the Blade Runner background (`#141A28`) is on screen, leaving other Ghostty themes unaffected. Requires an opaque background (`background-opacity = 1`) and, on macOS, `window-colorspace = display-p3` (Ghostty's default `srgb` remaps `#141A28` in Display P3).
-- **Non-Retina (`1x`) displays:** Set `BLOOM_SCALE` to `0.5` at the top of both `blade-runner-bloom-h.glsl` and `blade-runner-bloom-v.glsl` for crisp halation on standard-DPI monitors.
-- **`tmux` inside Ghostty:** Enable 24-bit truecolor passthrough (e.g. `set -ag terminal-features ",*:RGB"`) so `#141A28` and exact syntax hexes reach the shader.
+**Dark or light only:** replace the `theme` line with `theme = blade-runner` or `theme = blade-runner-light`, and keep only that theme's shader lines (`-bloom-h` + `-bloom-v` for dark, `-light-bloom` for light).
+
+- **Theme-scoped activation:** Each shader activates only when its own theme's background (`#141A28` dark, `#F3F1EC` light) is on screen and passes everything else through unchanged, so listing all three is safe and other Ghostty themes are unaffected. Requires an opaque background (`background-opacity = 1`) and, on macOS, `window-colorspace = display-p3` (Ghostty's default `srgb` remaps `#141A28` in Display P3).
+- **Linux:** the shaders detect Ghostty's linear sRGB framebuffer (Linux, or macOS with `alpha-blending = linear`) from the canvas color.
+- **Non-Retina (`1x`) displays:** Set `BLOOM_SCALE` to `0.5` at the top of each shader file for crisp halation on standard-DPI monitors.
+- **`tmux` inside Ghostty:** Enable 24-bit truecolor passthrough (e.g. `set -ag terminal-features ",*:RGB"`) so the exact background and syntax hexes reach the shaders.
 
 </details>
 
-<details>
-<summary><strong>Light Variant</strong> (<code>blade-runner-light</code>)</summary>
-
-A daylight counterpart with the same syntax roles. Inks are deepened so every syntax color and terminal ANSI color (except the white slots 7 and 15) reaches WCAG AA (≥ 4.5:1) on the `#F3F1EC` background. As in the dark theme, the bright ANSI row reuses the syntax inks. It ships in the same repository as the dark theme, so the install steps are the same; only the colorscheme name and the Ghostty files change.
-
-**Neovim** (`lazy.nvim`): same file as the dark theme, `~/.config/nvim/lua/plugins/blade-runner.lua` (see the Neovim section for a fresh config), loading the light variant:
-
-```lua
-return {
-  "andreub/blade-runner.nvim",
-  lazy = false,
-  priority = 1000,
-  opts = {},                 -- same options as the dark theme
-  config = function(_, opts)
-    require("blade-runner").setup(opts)
-    vim.cmd.colorscheme("blade-runner-light") -- or require("blade-runner").load("light")
-  end,
-}
-```
-
-Switch at runtime with `:colorscheme blade-runner-light` and back with `:colorscheme blade-runner`.
-
-**Vim 9 & MacVim:** install the package once (skip if you already did it for the dark theme):
-
-```bash
-mkdir -p ~/.vim/pack/themes/start
-git clone https://github.com/andreub/blade-runner.nvim.git ~/.vim/pack/themes/start/blade-runner.nvim
-```
-
-Then in `~/.vimrc` (or `~/.gvimrc`):
-
-```vim
-syntax on
-set termguicolors
-colorscheme blade-runner-light
-```
-
-**Ghostty:** copy the light theme and, optionally, the single-pass ink glow shader ([`blade-runner-light-bloom.glsl`](extras/ghostty/blade-runner-light-bloom.glsl)): saturated syntax inks cast a soft tinted halo on the paper while the glyphs stay crisp. From a repo checkout (or from `~/.local/share/nvim/lazy/blade-runner.nvim/` if installed via `lazy.nvim`):
-
-```bash
-mkdir -p ~/.config/ghostty/themes ~/.config/ghostty/shaders
-cp extras/ghostty/blade-runner-light ~/.config/ghostty/themes/
-cp extras/ghostty/blade-runner-light-bloom.glsl ~/.config/ghostty/shaders/
-```
-
-Add to `~/.config/ghostty/config` and reload Ghostty. Light theme only:
-
-```ini
-theme = blade-runner-light
-custom-shader = shaders/blade-runner-light-bloom.glsl   # optional ink glow
-custom-shader-animation = false
-```
-
-Or follow the system appearance (light by day, dark at night) with both glows. Copy the dark theme and shaders too (see the Ghostty section above):
-
-```ini
-theme = light:blade-runner-light,dark:blade-runner
-custom-shader = shaders/blade-runner-bloom-h.glsl
-custom-shader = shaders/blade-runner-bloom-v.glsl
-custom-shader = shaders/blade-runner-light-bloom.glsl
-custom-shader-animation = false
-
-# macOS only (as for the dark bloom):
-window-colorspace = display-p3
-```
-
-- Each shader is theme-scoped and passes other themes through unchanged, so the light glow can be listed together with the dark two-pass bloom.
-- Works on macOS and Linux: the shader detects Ghostty's linear sRGB framebuffer (Linux, or macOS with `alpha-blending = linear`) from the canvas color. It needs an opaque background (`background-opacity = 1`).
-- Set `BLOOM_SCALE` to `0.5` at the top of `blade-runner-light-bloom.glsl` on non-Retina (`1x`) displays.
-
-</details>
-
-<details>
+<details open>
 <summary><strong>Vim 9 &amp; MacVim</strong></summary>
 
 Install as a native Vim package so the colorscheme, Python syntax fix, and `:help` docs load automatically:
@@ -208,8 +133,20 @@ Add to `~/.vimrc` (or `~/.gvimrc` — see [`extras/vim/gvimrc.example`](extras/v
 ```vim
 syntax on
 set termguicolors
+let g:blade_runner_follow_background = 1  " dark or light theme from 'background'
 colorscheme blade-runner
 ```
+
+How the switch works: the theme loads the variant that matches `'background'` and swaps it whenever `'background'` changes. MacVim follows the macOS appearance live. Terminal Vim asks the terminal for its background color again when the window regains focus (inside tmux this needs `set -g focus-events on`). To switch by hand: `:set background=light` or `:set background=dark`.
+
+**Dark or light only:** leave out the `g:blade_runner_follow_background` line and use `colorscheme blade-runner` or `colorscheme blade-runner-light`.
+
+</details>
+
+<details>
+<summary><strong>About the Light Variant</strong> (<code>blade-runner-light</code>)</summary>
+
+A daylight counterpart with the same syntax roles. Inks are deepened so every syntax color and terminal ANSI color (except the white slots 7 and 15) reaches WCAG AA (≥ 4.5:1) on the `#F3F1EC` background. As in the dark theme, the bright ANSI row reuses the syntax inks. It ships in the same repository as the dark theme, so there is nothing extra to install: the setups above already include it. In Lua it can also be loaded directly with `require("blade-runner").load("light")`.
 
 </details>
 
