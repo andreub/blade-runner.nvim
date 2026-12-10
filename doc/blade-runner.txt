@@ -43,7 +43,47 @@ background (WCAG AA on `bg`), is available as a separate colorscheme:
     colorscheme blade-runner-light
 <
 In Lua, `require("blade-runner").load("light")` loads it directly. Its palette
-lives in `lua/blade-runner/light/palette.lua`.
+lives in `lua/blade-runner/light/palette.lua`. `setup()` options apply to both
+variants.
+
+Neovim with `lazy.nvim` (same spec as |blade-runner-setup|, light scheme):
+>lua
+    {
+      "andreub/blade-runner.nvim",
+      lazy = false,
+      priority = 1000,
+      opts = {},
+      config = function(_, opts)
+        require("blade-runner").setup(opts)
+        vim.cmd.colorscheme("blade-runner-light")
+      end,
+    }
+<
+Vim 9 / MacVim: install the package as in |blade-runner-vim|, then in
+`~/.vimrc` or `~/.gvimrc`:
+>vim
+    syntax on
+    set termguicolors
+    colorscheme blade-runner-light
+<
+Ghostty: copy the light theme and the optional ink glow shader (from a repo
+checkout, or from `~/.local/share/nvim/lazy/blade-runner.nvim/`):
+>sh
+    mkdir -p ~/.config/ghostty/themes ~/.config/ghostty/shaders
+    cp extras/ghostty/blade-runner-light ~/.config/ghostty/themes/
+    cp extras/ghostty/blade-runner-light-bloom.glsl ~/.config/ghostty/shaders/
+<
+Then add to `~/.config/ghostty/config` and reload Ghostty:
+>
+    theme = blade-runner-light
+    custom-shader = shaders/blade-runner-light-bloom.glsl
+    custom-shader-animation = false
+<
+To follow the system appearance, use
+`theme = light:blade-runner-light,dark:blade-runner` and list the dark bloom
+shaders too; each shader only acts on its own theme. On macOS also set
+`window-colorspace = display-p3`. Set `BLOOM_SCALE` to `0.5` at the top of the
+shader on non-Retina (1x) displays.
 
 ==============================================================================
 3. CONFIGURATION                                          *blade-runner-setup*
@@ -55,7 +95,7 @@ used when `:colorscheme blade-runner` is invoked directly.
 Example with `lazy.nvim`:
 >lua
     {
-      "alibi85/blade-runner.nvim",
+      "andreub/blade-runner.nvim",
       lazy = false,
       priority = 1000,
       opts = {
@@ -116,7 +156,7 @@ Install the repository as a Vim native package so `colors/blade-runner.vim`,
 `after/syntax/python.vim`, and `doc/blade-runner.txt` are loaded together:
 >sh
     mkdir -p ~/.vim/pack/themes/start
-    git clone https://github.com/alibi85/blade-runner.nvim.git \
+    git clone https://github.com/andreub/blade-runner.nvim.git \
       ~/.vim/pack/themes/start/blade-runner.nvim
 <
 Then enable truecolor and the colorscheme in `~/.vimrc` or `~/.gvimrc`:

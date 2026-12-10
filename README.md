@@ -2,7 +2,7 @@
 
 A neon-noir dark colorscheme for **Neovim**, **Vim 9**, **MacVim**, **Ghostty**, and **macOS Terminal.app** — companion to [Blade Runner for Zed](https://github.com/alibi85/blade-runner-zed), with an optional Ghostty GPU bloom shader for neon glow.
 
-![Blade Runner in Neovim and Ghostty](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-ghostty-nvim.png)
+![Blade Runner in Neovim and Ghostty](https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-ghostty-nvim.png)
 
 > [!NOTE]
 > **How the glow works:** The colorscheme provides the crisp neon-noir palette everywhere (Neovim, Vim 9, MacVim, Terminal.app, and any other terminal or Neovim GUI). Optional neon halation comes from Ghostty's GPU `custom-shader` on macOS and Linux — Neovim and Vim 9 (with this colorscheme), `tmux` (with truecolor passthrough), and CLIs using Ghostty's ANSI palette inherit the glow automatically. Other terminal editors (such as Helix, Kakoune, or `emacs -nw`) do not have bundled themes here and only glow if configured to use the terminal's default background and ANSI colors.
@@ -11,13 +11,13 @@ A neon-noir dark colorscheme for **Neovim**, **Vim 9**, **MacVim**, **Ghostty**,
 
 ### Git Diff (`nvim -d` inside Ghostty)
 
-![Blade Runner Git Diff](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-diff.png)
+![Blade Runner Git Diff](https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-diff.png)
 
 ### Without Glow (MacVim & Non-Ghostty Terminals)
 
 _Exact same palette rendered without a GPU shader — representative of MacVim, macOS Terminal.app, Kitty, WezTerm, Alacritty, iTerm2, and Neovim GUIs (such as Neovide)._
 
-![Blade Runner in MacVim](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-macvim.png)
+![Blade Runner in MacVim](https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-macvim.png)
 
 ## Installation
 
@@ -26,7 +26,7 @@ _Exact same palette rendered without a GPU shader — representative of MacVim, 
 
 ```lua
 {
-  "alibi85/blade-runner.nvim",
+  "andreub/blade-runner.nvim",
   lazy = false,
   priority = 1000,
   opts = {
@@ -83,22 +83,72 @@ window-colorspace = display-p3
 <details>
 <summary><strong>Light Variant</strong> (<code>blade-runner-light</code>)</summary>
 
-A daylight counterpart with the same syntax roles. Inks are deepened so every syntax color reaches WCAG AA (≥ 4.5:1) on the `#F3F1EC` background.
+A daylight counterpart with the same syntax roles. Inks are deepened so every syntax color reaches WCAG AA (≥ 4.5:1) on the `#F3F1EC` background. It ships in the same repository as the dark theme, so the install steps are the same; only the colorscheme name and the Ghostty files change.
+
+**Neovim** (`lazy.nvim`): use the same plugin spec as the dark theme and load the light variant:
+
+```lua
+{
+  "andreub/blade-runner.nvim",
+  lazy = false,
+  priority = 1000,
+  opts = {},                 -- same options as the dark theme
+  config = function(_, opts)
+    require("blade-runner").setup(opts)
+    vim.cmd.colorscheme("blade-runner-light") -- or require("blade-runner").load("light")
+  end,
+}
+```
+
+Switch at runtime with `:colorscheme blade-runner-light` and back with `:colorscheme blade-runner`.
+
+**Vim 9 & MacVim:** install the package once (skip if you already did it for the dark theme):
+
+```bash
+mkdir -p ~/.vim/pack/themes/start
+git clone https://github.com/andreub/blade-runner.nvim.git ~/.vim/pack/themes/start/blade-runner.nvim
+```
+
+Then in `~/.vimrc` (or `~/.gvimrc`):
 
 ```vim
+syntax on
+set termguicolors
 colorscheme blade-runner-light
 ```
 
-In Lua: `require("blade-runner").load("light")`. For Ghostty, copy [`extras/ghostty/blade-runner-light`](extras/ghostty/blade-runner-light) to `~/.config/ghostty/themes/`. Optionally add the single-pass ink glow ([`blade-runner-light-bloom.glsl`](extras/ghostty/blade-runner-light-bloom.glsl)): saturated syntax inks cast a soft tinted halo on the paper while the glyphs stay crisp.
+**Ghostty:** copy the light theme and, optionally, the single-pass ink glow shader ([`blade-runner-light-bloom.glsl`](extras/ghostty/blade-runner-light-bloom.glsl)): saturated syntax inks cast a soft tinted halo on the paper while the glyphs stay crisp. From a repo checkout (or from `~/.local/share/nvim/lazy/blade-runner.nvim/` if installed via `lazy.nvim`):
+
+```bash
+mkdir -p ~/.config/ghostty/themes ~/.config/ghostty/shaders
+cp extras/ghostty/blade-runner-light ~/.config/ghostty/themes/
+cp extras/ghostty/blade-runner-light-bloom.glsl ~/.config/ghostty/shaders/
+```
+
+Add to `~/.config/ghostty/config` and reload Ghostty. Light theme only:
+
+```ini
+theme = blade-runner-light
+custom-shader = shaders/blade-runner-light-bloom.glsl   # optional ink glow
+custom-shader-animation = false
+```
+
+Or follow the system appearance (light by day, dark at night) with both glows. Copy the dark theme and shaders too (see the Ghostty section above):
 
 ```ini
 theme = light:blade-runner-light,dark:blade-runner
+custom-shader = shaders/blade-runner-bloom-h.glsl
+custom-shader = shaders/blade-runner-bloom-v.glsl
 custom-shader = shaders/blade-runner-light-bloom.glsl
+custom-shader-animation = false
+
+# macOS only (as for the dark bloom):
+window-colorspace = display-p3
 ```
 
 - Each shader is theme-scoped and passes other themes through unchanged, so the light glow can be listed together with the dark two-pass bloom.
-- Works on macOS and Linux: the shader detects Ghostty's linear sRGB framebuffer (Linux, or macOS with `alpha-blending = linear`) from the canvas color.
-- Set `BLOOM_SCALE` to `0.5` on non-Retina (`1x`) displays.
+- Works on macOS and Linux: the shader detects Ghostty's linear sRGB framebuffer (Linux, or macOS with `alpha-blending = linear`) from the canvas color. It needs an opaque background (`background-opacity = 1`).
+- Set `BLOOM_SCALE` to `0.5` at the top of `blade-runner-light-bloom.glsl` on non-Retina (`1x`) displays.
 
 </details>
 
@@ -109,7 +159,7 @@ Install as a native Vim package so the colorscheme, Python syntax fix, and `:hel
 
 ```bash
 mkdir -p ~/.vim/pack/themes/start
-git clone https://github.com/alibi85/blade-runner.nvim.git ~/.vim/pack/themes/start/blade-runner.nvim
+git clone https://github.com/andreub/blade-runner.nvim.git ~/.vim/pack/themes/start/blade-runner.nvim
 ```
 
 Add to `~/.vimrc` (or `~/.gvimrc` — see [`extras/vim/gvimrc.example`](extras/vim/gvimrc.example)):
