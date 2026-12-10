@@ -24,7 +24,13 @@ _Exact same palette rendered without a GPU shader — representative of MacVim, 
 <details open>
 <summary><strong>Neovim</strong> (<code>lazy.nvim</code>)</summary>
 
-Save this spec as `~/.config/nvim/lua/plugins/blade-runner.lua` (each file in `lua/plugins/` returns one plugin spec; LazyVim and most lazy.nvim configs load that folder automatically):
+1. Create the plugins folder:
+
+```bash
+mkdir -p ~/.config/nvim/lua/plugins
+```
+
+2. Save this spec as `~/.config/nvim/lua/plugins/blade-runner.lua`. Each file in `lua/plugins/` returns one plugin spec; LazyVim and most lazy.nvim configs load that folder automatically. If you already have a lazy.nvim config, you are done: run `nvim`.
 
 ```lua
 return {
@@ -45,11 +51,7 @@ return {
 }
 ```
 
-**No Neovim config yet?** Create the folders and an `~/.config/nvim/init.lua` that installs lazy.nvim on first start and loads `lua/plugins/`:
-
-```bash
-mkdir -p ~/.config/nvim/lua/plugins
-```
+3. **No Neovim config yet?** Create `~/.config/nvim/init.lua`. It installs lazy.nvim on first start and loads every file in `lua/plugins/`. Create it only after step 2: with an empty `lua/plugins/`, Neovim stops with `No specs found for module "plugins"`.
 
 ```lua
 -- ~/.config/nvim/init.lua
@@ -64,7 +66,7 @@ vim.opt.termguicolors = true
 require("lazy").setup({ spec = { { import = "plugins" } } })
 ```
 
-Then add the spec file above and run `nvim`: the first start installs lazy.nvim and the theme.
+4. Run `nvim`: the first start installs lazy.nvim and the theme.
 
 Calling `setup()` is optional — `:colorscheme blade-runner` works out of the box with default options. See `:help blade-runner` for full documentation.
 

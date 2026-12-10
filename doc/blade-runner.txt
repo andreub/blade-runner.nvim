@@ -93,7 +93,8 @@ shader on non-Retina (1x) displays.
 in `lua/blade-runner/config.lua`. Calling `setup()` is optional; defaults are
 used when `:colorscheme blade-runner` is invoked directly.
 
-Example with `lazy.nvim`, saved as
+Example with `lazy.nvim`. First create the folder
+(`mkdir -p ~/.config/nvim/lua/plugins`), then save the spec as
 `~/.config/nvim/lua/plugins/blade-runner.lua` (each file in `lua/plugins/`
 returns one plugin spec):
 >lua
@@ -115,8 +116,10 @@ returns one plugin spec):
     }
 <
                                                      *blade-runner-lazy-setup*
-Without an existing Neovim config, create `~/.config/nvim/lua/plugins/` and an
-`~/.config/nvim/init.lua` that installs lazy.nvim and loads that folder:
+Without an existing Neovim config, add `~/.config/nvim/init.lua`, which
+installs lazy.nvim and loads `lua/plugins/`. Save the spec file above first:
+with an empty `lua/plugins/`, Neovim stops with
+`No specs found for module "plugins"`.
 >lua
     local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
     if not vim.uv.fs_stat(lazypath) then
