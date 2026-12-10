@@ -43,6 +43,7 @@ return {
     transparent = false,     -- keep false if using Ghostty bloom shader (#141A28 check)
     terminal_colors = true,  -- set vim.g.terminal_color_0..15
     on_highlights = nil,     -- function(highlights, palette) end
+    follow_background = false, -- load the variant matching 'background' (see below)
   },
   config = function(_, opts)
     require("blade-runner").setup(opts)
@@ -69,6 +70,21 @@ require("lazy").setup({ spec = { { import = "plugins" } } })
 4. Run `nvim`: the first start installs lazy.nvim and the theme.
 
 Calling `setup()` is optional — `:colorscheme blade-runner` works out of the box with default options. See `:help blade-runner` for full documentation.
+
+#### Follow the system light/dark setting
+
+Opt-in. With it on, `colorscheme blade-runner` (or `blade-runner-light`) loads the variant that matches `'background'`, and loads the other one whenever `'background'` changes.
+
+- Neovim: `opts = { follow_background = true }` and `vim.cmd.colorscheme("blade-runner")`.
+- Vim / MacVim: `let g:blade_runner_follow_background = 1` in your vimrc, before `colorscheme blade-runner`.
+
+How `'background'` gets updated:
+
+- Neovim sets it from the terminal's background colour at start, and this theme re-checks it on focus.
+- MacVim follows the macOS appearance live.
+- Terminal Vim re-checks on focus, which needs `FocusGained` support (for tmux: `set -g focus-events on`).
+- Ghostty: use `theme = light:blade-runner-light,dark:blade-runner` so the terminal background flips with the system.
+- Manual switch: `:set background=light` / `:set background=dark`.
 
 </details>
 

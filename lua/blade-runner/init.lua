@@ -18,8 +18,17 @@ local function is_ours(name)
   return name == VARIANTS.dark.name or name == VARIANTS.light.name
 end
 
+--- True when the variant should follow 'background' (setup option or global).
+function M.follow_enabled()
+  return config.options.follow_background == true or vim.g.blade_runner_follow_background == 1
+end
+
 --- Load the colorscheme. `variant` is "dark" (default) or "light".
+--- With follow_background enabled, `variant` is ignored in favour of 'background'.
 function M.load(variant)
+  if M.follow_enabled() then
+    variant = (vim.o.background == "light") and "light" or "dark"
+  end
   local v = VARIANTS[variant or "dark"]
   if not v then
     error("blade-runner: unknown variant " .. tostring(variant))
@@ -75,6 +84,13 @@ function M.load(variant)
     sql_strings.disable()
   end
 
+  local follow = require("blade-runner.features.follow")
+  if M.follow_enabled() then
+    follow.enable()
+  else
+    follow.disable()
+  end
+
   vim.api.nvim_clear_autocmds({ group = lifecycle_group })
   vim.api.nvim_create_autocmd("ColorScheme", {
     group = lifecycle_group,
@@ -82,6 +98,7 @@ function M.load(variant)
       if not is_ours(vim.g.colors_name) then
         rainbow.disable()
         sql_strings.disable()
+        follow.disable()
         vim.api.nvim_clear_autocmds({ group = lifecycle_group })
       end
     end,

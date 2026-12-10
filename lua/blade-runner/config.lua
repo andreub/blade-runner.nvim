@@ -6,6 +6,7 @@ M.defaults = {
   transparent = false,
   terminal_colors = true,
   on_highlights = nil,
+  follow_background = false,
 }
 
 M.options = vim.deepcopy(M.defaults)

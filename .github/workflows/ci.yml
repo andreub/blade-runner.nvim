@@ -210,6 +210,12 @@ jobs:
             -c "if v:errmsg !=# '' | cquit 51 | endif" \
             -c "qa!"
 
+      - name: Test follow_background (Neovim + Vim)
+        run: |
+          set -euo pipefail
+          nvim --headless --clean -u NONE --cmd 'set rtp^=.' -l scripts/test_follow.lua
+          vim -Nu NONE -i NONE -es --cmd 'set rtp^=.' -S scripts/test_follow.vim
+
       - name: Verify Ghostty bloom shader (GLSL, palette, CursorLine, ripple)
         run: python3 scripts/test_shader.py
 

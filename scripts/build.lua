@@ -150,6 +150,7 @@ local VIM_VARIANTS = {
     load = 'require("blade-runner").load()',
     background = "dark",
     name = "blade-runner",
+    other = "blade-runner-light",
   },
   light = {
     palette = palette_light,
@@ -159,6 +160,7 @@ local VIM_VARIANTS = {
     load = 'require("blade-runner").load("light")',
     background = "light",
     name = "blade-runner-light",
+    other = "blade-runner",
   },
 }
 
@@ -170,6 +172,10 @@ local function build_vim_colorscheme(v)
     "",
     "if has('nvim')",
     "  lua " .. v.load,
+    "  finish",
+    "endif",
+    "if get(g:, 'blade_runner_follow_background', 0) && &background !=# '" .. v.background .. "'",
+    "  runtime colors/" .. v.other .. ".vim",
     "  finish",
     "endif",
     "",

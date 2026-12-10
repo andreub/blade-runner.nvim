@@ -161,6 +161,16 @@ The first `nvim` start installs lazy.nvim and the colorscheme.
     Populate `vim.g.terminal_color_0` through `vim.g.terminal_color_15` from
     `palette.ansi`.
 
+                                              *blade-runner-follow_background*
+`follow_background` (boolean, default: `false`)
+    Load the variant that matches 'background' instead of the one named in
+    the `:colorscheme` command, and switch variant whenever 'background'
+    changes. Neovim re-reads the terminal background colour (OSC 11) at
+    startup and on |FocusGained|. Also enabled by
+    `vim.g.blade_runner_follow_background = 1` (in Vim, use
+    `g:blade_runner_follow_background`). Disabled when switching to another
+    colorscheme.
+
                                                   *blade-runner-on_highlights*
 `on_highlights` (function|nil, default: `nil`)
     Optional hook invoked as `on_highlights(highlights, palette)` before
@@ -188,6 +198,15 @@ Then enable truecolor and the colorscheme in `~/.vimrc` or `~/.gvimrc`:
     set termguicolors
     colorscheme blade-runner
 <
+To follow the system light/dark setting, set
+`g:blade_runner_follow_background` before `:colorscheme`
+(see |blade-runner-follow_background|):
+>vim
+    let g:blade_runner_follow_background = 1
+<
+MacVim follows the macOS appearance live. Terminal Vim re-queries the terminal
+background on |FocusGained| (tmux needs `focus-events on`).
+
 See `extras/vim/gvimrc.example` for a complete MacVim configuration, including
 `g:go_highlight_*` settings for Vim's built-in Go syntax file.
 
