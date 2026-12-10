@@ -2,7 +2,7 @@
 // Saturated syntax inks cast a soft tinted halo onto the paper around them, like neon
 // light falling on a pale wall; glyphs themselves stay crisp and untouched.
 // Theme-scoped: does nothing unless the Blade Runner Light background is on screen.
-// Use it alone (one custom-shader line); the dark two-pass bloom stays dark-only.
+// Can be listed together with the dark two-pass bloom: each shader passes the other theme through.
 // Works on both blending pipelines: native sRGB (macOS default) and Ghostty's linear-corrected
 // sRGB framebuffer (Linux; macOS with alpha-blending = linear). The pipeline is detected from
 // the canvas colour itself; on the native path the output is bit-for-bit what it always was.

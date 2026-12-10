@@ -97,6 +97,7 @@ custom-shader = shaders/blade-runner-light-bloom.glsl
 ```
 
 - Each shader is theme-scoped and passes other themes through unchanged, so the light glow can be listed together with the dark two-pass bloom.
+- Works on macOS and Linux: the shader detects Ghostty's linear sRGB framebuffer (Linux, or macOS with `alpha-blending = linear`) from the canvas color.
 - Set `BLOOM_SCALE` to `0.5` on non-Retina (`1x`) displays.
 
 </details>

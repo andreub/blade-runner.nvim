@@ -14,7 +14,8 @@ CONTENTS                                               *blade-runner-contents*
 1. INTRODUCTION                                                 *blade-runner*
 
 Blade Runner is a neon-noir dark colorscheme for Neovim, MacVim / Vim 9,
-Ghostty, and macOS Terminal.app, matching Blade Runner for Zed.
+Ghostty, and macOS Terminal.app, matching Blade Runner for Zed. A light
+variant is also included (see |blade-runner-light|).
 
 All palette values are defined in `lua/blade-runner/palette.lua`. Derived
 files (`colors/blade-runner.vim`, `after/syntax/python.vim`, Ghostty theme,
@@ -43,6 +44,7 @@ background (WCAG AA on `bg`), is available as a separate colorscheme:
 <
 In Lua, `require("blade-runner").load("light")` loads it directly. Its palette
 lives in `lua/blade-runner/light/palette.lua`.
+
 ==============================================================================
 3. CONFIGURATION                                          *blade-runner-setup*
 
@@ -134,6 +136,7 @@ See `extras/vim/gvimrc.example` for a complete MacVim configuration, including
 - `extras/ghostty/blade-runner-bloom-v.glsl` — Optional Ghostty GPU bloom shader (Pass 2: vertical + moat)
 - `extras/ghostty/blade-runner-light` — Ghostty theme for the light variant
 - `extras/ghostty/blade-runner-light-bloom.glsl` — Optional single-pass ink glow for the light variant
+  (macOS & Linux; theme-scoped, can be listed with the dark bloom shaders)
 - `extras/terminal-app/blade-runner.terminal` — macOS Terminal.app profile
 - `extras/vim/gvimrc.example` — Example MacVim `~/.gvimrc`
 
