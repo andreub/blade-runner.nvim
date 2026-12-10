@@ -197,7 +197,7 @@ cp extras/herdr-app/themes/blade-runner.json extras/herdr-app/themes/blade-runne
 "theme": { "light": "blade-runner-light", "dark": "blade-runner" }
 ```
 
-Add the `theme` line to the existing settings object; herdr-app applies it live. A layout that sets its own `theme`, or a choice made in the theme picker, takes precedence over `settings.json`. The terminal background matches the Ghostty themes, so the bloom shaders also light up herdr-app's terminals.
+Add the `theme` line to the existing settings object; herdr-app applies it live. A layout that sets its own `theme`, or a choice made in the theme picker, takes precedence over `settings.json`. herdr-app draws its own terminals and does not run Ghostty's `custom-shader`, so there is no neon glow inside the app: you get the crisp palette, with the same colors as the Ghostty themes.
 
 ![Blade Runner companion terminals and multiplexers](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-extras-terminals.png)
 

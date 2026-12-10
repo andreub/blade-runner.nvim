@@ -481,7 +481,8 @@ def check_static_lints(shader_h, shader_v, readme_src):
         print("    herdr theme check skipped (tomllib needs Python 3.11+)")
 
     # herdr desktop app themes: herdr-app's documented themes/<name>.json shape, every
-    # colour #rrggbb, terminal background equal to the matching Ghostty theme (bloom lock)
+    # colour #rrggbb, terminal background equal to the matching Ghostty theme (same colours in
+    # and out of the app; herdr-app draws its own terminals, so no Ghostty shader runs there)
     import json
     with open(os.path.join(ROOT, "extras/ghostty/blade-runner")) as f:
         ghostty_dark_bg = re.search(r"^background = (#[0-9A-Fa-f]{6})$", f.read(), re.M).group(1)
