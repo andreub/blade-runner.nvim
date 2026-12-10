@@ -205,7 +205,7 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 </details>
 
 <details>
-<summary><strong>More Terminals, Multiplexers &amp; CLI Tools</strong> (15 extras)</summary>
+<summary><strong>More Terminals, Multiplexers &amp; CLI Tools</strong> (16 extras)</summary>
 
 | Category | App | Config |
 | --- | --- | --- |
@@ -218,6 +218,7 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 | Multiplexer | tmux | [`extras/tmux/blade-runner.tmux`](extras/tmux/blade-runner.tmux) |
 | Multiplexer | Zellij | [`extras/zellij/blade-runner.kdl`](extras/zellij/blade-runner.kdl) |
 | Multiplexer | herdr (dark + light) | [`extras/herdr/blade-runner.toml`](extras/herdr/blade-runner.toml) |
+| Multiplexer | herdr desktop app (dark + light) | [`extras/herdr-app/themes/`](extras/herdr-app/themes) |
 | CLI / TUI | bat | [`extras/bat/Blade Runner.tmTheme`](extras/bat/Blade%20Runner.tmTheme) |
 | CLI / TUI | btop | [`extras/btop/blade-runner.theme`](extras/btop/blade-runner.theme) |
 | CLI / TUI | delta | [`extras/delta/blade-runner.gitconfig`](extras/delta/blade-runner.gitconfig) |
@@ -225,12 +226,25 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 | CLI / TUI | lazygit | [`extras/lazygit/blade-runner.yml`](extras/lazygit/blade-runner.yml) |
 | Editor | Helix | [`extras/helix/blade-runner.toml`](extras/helix/blade-runner.toml) |
 
-**herdr:** herdr has no theme files, so the theme is a `[theme]` block for `~/.config/herdr/config.toml`. It follows the host terminal's appearance (`auto_switch`) and colors herdr's UI with the dark or light palette; `panel_bg` matches the Ghostty themes, so the bloom shaders keep working inside herdr. Replace any existing `[theme]` table, then reload:
+**herdr (terminal version):** herdr has no theme files, so the theme is a `[theme]` block for `~/.config/herdr/config.toml`. It follows the host terminal's appearance (`auto_switch`) and colors herdr's UI with the dark or light palette; `panel_bg` matches the Ghostty themes, so the bloom shaders keep working inside herdr. Replace any existing `[theme]` table, then reload:
 
 ```bash
 cat extras/herdr/blade-runner.toml >> ~/.config/herdr/config.toml
 herdr server reload-config
 ```
+
+**herdr desktop app (herdr-app):** configured separately in `~/.config/herdr-app/`; it does not read the terminal version's `config.toml`. Copy both themes (they set the terminal colors, ANSI palette and panel colors) and pick them in `~/.config/herdr-app/settings.json` so the app follows the system's light/dark setting:
+
+```bash
+mkdir -p ~/.config/herdr-app/themes
+cp extras/herdr-app/themes/blade-runner.json extras/herdr-app/themes/blade-runner-light.json ~/.config/herdr-app/themes/
+```
+
+```json
+"theme": { "light": "blade-runner-light", "dark": "blade-runner" }
+```
+
+Add the `theme` line to the existing settings object; herdr-app applies it live. A layout that sets its own `theme`, or a choice made in the theme picker, takes precedence over `settings.json`. The terminal background matches the Ghostty themes, so the bloom shaders also light up herdr-app's terminals.
 
 ![Blade Runner companion terminals and multiplexers](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-extras-terminals.png)
 

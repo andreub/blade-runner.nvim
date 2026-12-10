@@ -480,6 +480,28 @@ def check_static_lints(shader_h, shader_v, readme_src):
     else:
         print("    herdr theme check skipped (tomllib needs Python 3.11+)")
 
+    # herdr desktop app themes: herdr-app's documented themes/<name>.json shape, every
+    # colour #rrggbb, terminal background equal to the matching Ghostty theme (bloom lock)
+    import json
+    with open(os.path.join(ROOT, "extras/ghostty/blade-runner")) as f:
+        ghostty_dark_bg = re.search(r"^background = (#[0-9A-Fa-f]{6})$", f.read(), re.M).group(1)
+    app_colors = {
+        "canvas", "chrome", "surface", "popover", "raised", "hover", "selected", "border",
+        "input", "foreground", "muted", "dim", "accent", "accent_foreground", "solid",
+        "solid_foreground", "working", "blocked", "done", "idle", "unknown",
+    }
+    for name, bg in (("blade-runner", ghostty_dark_bg), ("blade-runner-light", light_bg)):
+        with open(os.path.join(ROOT, f"extras/herdr-app/themes/{name}.json")) as f:
+            t = json.load(f)
+        assert set(t) == {"background", "foreground", "selection", "cursor", "ansi", "colors"}, \
+            f"herdr-app {name}: top-level keys {sorted(t)}"
+        assert len(t["ansi"]) == 16, f"herdr-app {name}: {len(t['ansi'])} ansi colours"
+        assert set(t["colors"]) == app_colors, f"herdr-app {name}: colors differ {set(t['colors']) ^ app_colors}"
+        values = [t["background"], t["foreground"], t["selection"], t["cursor"], *t["ansi"], *t["colors"].values()]
+        assert all(re.fullmatch(r"#[0-9a-f]{6}", v) for v in values), f"herdr-app {name}: colour not #rrggbb"
+        assert t["background"] == bg.lower(), f"herdr-app {name}: background {t['background']} != Ghostty {bg}"
+    print("    herdr-app themes: documented JSON shape, 16 ANSI + 21 panel colours, backgrounds match Ghostty")
+
     # Validate SPIR-V compilation via glslangValidator if available (installed in CI)
     gv = shutil.which("glslangValidator")
     if gv:

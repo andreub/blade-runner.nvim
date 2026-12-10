@@ -206,6 +206,10 @@ See `extras/vim/gvimrc.example` for a complete MacVim configuration, including
   terminals (dark only)
 - `extras/herdr/blade-runner.toml` — herdr `[theme]` block (dark + light,
   follows the host terminal); append to `~/.config/herdr/config.toml`
+- `extras/herdr-app/themes/` — herdr desktop app themes (dark + light);
+  copy to `~/.config/herdr-app/themes/` and set
+  `"theme": { "light": "blade-runner-light", "dark": "blade-runner" }`
+  in `~/.config/herdr-app/settings.json`
 - `extras/{tmux,zellij}/`, `extras/{bat,btop,delta,fzf,lazygit}/`,
   `extras/helix/` — multiplexers, CLI tools and Helix (dark only)
 
