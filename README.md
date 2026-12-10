@@ -203,7 +203,7 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 </details>
 
 <details>
-<summary><strong>More Terminals, Multiplexers &amp; CLI Tools</strong> (14 extras)</summary>
+<summary><strong>More Terminals, Multiplexers &amp; CLI Tools</strong> (15 extras)</summary>
 
 | Category | App | Config |
 | --- | --- | --- |
@@ -215,12 +215,20 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 | Terminal | Windows Terminal | [`extras/windows-terminal/blade-runner.json`](extras/windows-terminal/blade-runner.json) |
 | Multiplexer | tmux | [`extras/tmux/blade-runner.tmux`](extras/tmux/blade-runner.tmux) |
 | Multiplexer | Zellij | [`extras/zellij/blade-runner.kdl`](extras/zellij/blade-runner.kdl) |
+| Multiplexer | herdr (dark + light) | [`extras/herdr/blade-runner.toml`](extras/herdr/blade-runner.toml) |
 | CLI / TUI | bat | [`extras/bat/Blade Runner.tmTheme`](extras/bat/Blade%20Runner.tmTheme) |
 | CLI / TUI | btop | [`extras/btop/blade-runner.theme`](extras/btop/blade-runner.theme) |
 | CLI / TUI | delta | [`extras/delta/blade-runner.gitconfig`](extras/delta/blade-runner.gitconfig) |
 | CLI / TUI | fzf | [`extras/fzf/blade-runner.sh`](extras/fzf/blade-runner.sh) |
 | CLI / TUI | lazygit | [`extras/lazygit/blade-runner.yml`](extras/lazygit/blade-runner.yml) |
 | Editor | Helix | [`extras/helix/blade-runner.toml`](extras/helix/blade-runner.toml) |
+
+**herdr:** herdr has no theme files, so the theme is a `[theme]` block for `~/.config/herdr/config.toml`. It follows the host terminal's appearance (`auto_switch`) and colors herdr's UI with the dark or light palette; `panel_bg` matches the Ghostty themes, so the bloom shaders keep working inside herdr. Replace any existing `[theme]` table, then reload:
+
+```bash
+cat extras/herdr/blade-runner.toml >> ~/.config/herdr/config.toml
+herdr server reload-config
+```
 
 ![Blade Runner companion terminals and multiplexers](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-extras-terminals.png)
 

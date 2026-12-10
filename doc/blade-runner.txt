@@ -201,6 +201,8 @@ See `extras/vim/gvimrc.example` for a complete MacVim configuration, including
 - `extras/vim/gvimrc.example` — Example MacVim `~/.gvimrc`
 - `extras/{alacritty,kitty,wezterm,foot,warp,windows-terminal}/` — other
   terminals (dark only)
+- `extras/herdr/blade-runner.toml` — herdr `[theme]` block (dark + light,
+  follows the host terminal); append to `~/.config/herdr/config.toml`
 - `extras/{tmux,zellij}/`, `extras/{bat,btop,delta,fzf,lazygit}/`,
   `extras/helix/` — multiplexers, CLI tools and Helix (dark only)
 

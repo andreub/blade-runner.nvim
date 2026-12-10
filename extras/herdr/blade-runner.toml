@@ -1,0 +1,55 @@
+# Blade Runner for herdr (dark + light)
+# Generated from lua/blade-runner/palette.lua and lua/blade-runner/light/palette.lua
+# by scripts/build.lua — do not edit by hand.
+#
+# Paste into ~/.config/herdr/config.toml (replacing any existing [theme] table), then run
+# `herdr server reload-config`. herdr follows the host terminal's light/dark appearance;
+# for dark only, set auto_switch = false and delete [theme.custom.light].
+
+[theme]
+name = "catppuccin"
+auto_switch = true
+dark_name = "catppuccin"
+light_name = "catppuccin-latte"
+
+[theme.custom.dark]
+accent        = "#72E7CC"  # teal
+panel_bg      = "#141A28"  # bg
+sidebar_bg    = "#101520"  # bg_dark
+active_row_bg = "#1B2335"  # bg_highlight
+selection_bg  = "#16335B"  # selection
+surface0      = "#1A2233"  # bg_elevated
+surface1      = "#303840"  # border
+surface_dim   = "#101520"  # bg_dark
+overlay0      = "#404850"  # gutter
+overlay1      = "#606870"  # fg_dim
+text          = "#E8EEF5"  # fg
+subtext0      = "#8090A0"  # fg_muted
+mauve         = "#FF83A8"  # pink
+green         = "#20C8B0"  # accent
+yellow        = "#FEF998"  # yellow
+red           = "#FF5266"  # red
+blue          = "#55A2FF"  # blue
+teal          = "#72E7CC"  # teal
+peach         = "#FF876D"  # coral
+
+[theme.custom.light]
+accent        = "#0A735F"  # teal
+panel_bg      = "#F3F1EC"  # bg
+sidebar_bg    = "#E9E6DF"  # bg_dark
+active_row_bg = "#EAE7E1"  # bg_highlight
+selection_bg  = "#BDCCDF"  # selection
+surface0      = "#E8E6E1"  # bg_elevated
+surface1      = "#C9C5BD"  # border
+surface_dim   = "#E9E6DF"  # bg_dark
+overlay0      = "#A8ADB4"  # gutter
+overlay1      = "#6E7782"  # fg_dim
+text          = "#1A2233"  # fg
+subtext0      = "#5A6575"  # fg_muted
+mauve         = "#C4245F"  # pink
+green         = "#067266"  # accent
+yellow        = "#756C00"  # yellow
+red           = "#C8103F"  # red
+blue          = "#1F5FB8"  # blue
+teal          = "#0A735F"  # teal
+peach         = "#B23F1C"  # coral

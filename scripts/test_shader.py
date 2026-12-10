@@ -453,6 +453,33 @@ def check_static_lints(shader_h, shader_v, readme_src):
         assert ratio >= 4.5, f"light ANSI {idx} {hx} contrast {ratio:.2f}:1 on {light_bg} < 4.5"
     print("    Light Ghostty ANSI 0-6, 8-14 reach WCAG AA on", light_bg)
 
+    # herdr theme: valid TOML, exactly herdr 0.9.5's documented [theme.custom] tokens, and the
+    # panel background matches each Ghostty theme so the bloom shaders stay theme-locked
+    try:
+        import tomllib
+    except ImportError:  # Python < 3.11
+        tomllib = None
+    if tomllib:
+        with open(os.path.join(ROOT, "extras/herdr/blade-runner.toml"), "rb") as f:
+            herdr = tomllib.load(f)
+        herdr_tokens = {
+            "accent", "panel_bg", "sidebar_bg", "active_row_bg", "selection_bg", "surface0",
+            "surface1", "surface_dim", "overlay0", "overlay1", "text", "subtext0", "mauve",
+            "green", "yellow", "red", "blue", "teal", "peach",
+        }
+        th = herdr["theme"]
+        assert th["auto_switch"] is True and th["dark_name"] and th["light_name"], "herdr [theme] incomplete"
+        with open(os.path.join(ROOT, "extras/ghostty/blade-runner")) as f:
+            dark_bg = re.search(r"^background = (#[0-9A-Fa-f]{6})$", f.read(), re.M).group(1)
+        for mode, bg in (("dark", dark_bg), ("light", light_bg)):
+            tbl = th["custom"][mode]
+            assert set(tbl) == herdr_tokens, f"herdr {mode} tokens differ: {set(tbl) ^ herdr_tokens}"
+            assert all(re.fullmatch(r"#[0-9A-F]{6}", v) for v in tbl.values()), f"herdr {mode}: bad hex"
+            assert tbl["panel_bg"].upper() == bg.upper(), f"herdr {mode} panel_bg {tbl['panel_bg']} != {bg}"
+        print("    herdr theme: valid TOML, 19 tokens per mode, panel_bg matches Ghostty backgrounds")
+    else:
+        print("    herdr theme check skipped (tomllib needs Python 3.11+)")
+
     # Validate SPIR-V compilation via glslangValidator if available (installed in CI)
     gv = shutil.which("glslangValidator")
     if gv:
