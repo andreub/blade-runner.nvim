@@ -433,6 +433,26 @@ def check_static_lints(shader_h, shader_v, readme_src):
     assert "blade-runner-bloom-v.glsl" in readme_src, "README.md missing blade-runner-bloom-v.glsl"
     assert "custom-shader-animation = false" in readme_src, "README.md missing custom-shader-animation = false"
 
+    # Light Ghostty theme: every ANSI colour except 7/15 (white slots) and every syntax-bearing
+    # foreground must stay WCAG AA (>= 4.5:1) on the light background
+    with open(os.path.join(ROOT, "extras/ghostty/blade-runner-light")) as f:
+        light_theme = f.read()
+    light_bg = re.search(r"^background = (#[0-9A-Fa-f]{6})$", light_theme, re.M).group(1)
+    light_ansi = re.findall(r"^palette = (\d+)=(#[0-9A-Fa-f]{6})$", light_theme, re.M)
+    assert len(light_ansi) == 16, f"light Ghostty theme has {len(light_ansi)} palette entries, expected 16"
+
+    def rel_lum(h):
+        c = [_s2l(v / 255.0) for v in hex_to_u8(h)]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+    for idx, hx in light_ansi:
+        if idx in ("7", "15"):
+            continue
+        a, b = rel_lum(hx), rel_lum(light_bg)
+        ratio = (max(a, b) + 0.05) / (min(a, b) + 0.05)
+        assert ratio >= 4.5, f"light ANSI {idx} {hx} contrast {ratio:.2f}:1 on {light_bg} < 4.5"
+    print("    Light Ghostty ANSI 0-6, 8-14 reach WCAG AA on", light_bg)
+
     # Validate SPIR-V compilation via glslangValidator if available (installed in CI)
     gv = shutil.which("glslangValidator")
     if gv:

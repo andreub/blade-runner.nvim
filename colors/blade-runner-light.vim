@@ -14,7 +14,7 @@ endif
 set background=light
 let g:colors_name = 'blade-runner-light'
 
-let g:terminal_ansi_colors = ['#1A2233', '#C8103F', '#0E7A64', '#946000', '#1F5FB8', '#C2125C', '#0A7682', '#D8D4CC', '#5E6A7D', '#D62A58', '#13876F', '#A56E0A', '#2F6CC0', '#C93578', '#0E8593', '#FFFFFF']
+let g:terminal_ansi_colors = ['#1A2233', '#C8103F', '#0E7A64', '#8A5E14', '#1F5FB8', '#C2125C', '#0A7682', '#D8D4CC', '#5E6A7D', '#B23F1C', '#0A735F', '#756C00', '#2F6CC0', '#C4245F', '#0B7986', '#FFFFFF']
 
 " Editor UI
 hi Added guifg=#0A735F guibg=#C3D6D1 gui=NONE ctermfg=23 ctermbg=252 cterm=NONE

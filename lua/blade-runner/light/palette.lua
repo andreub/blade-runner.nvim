@@ -74,23 +74,24 @@ M.rainbow = {
   M.cream,  -- depth 6: soft cream
 }
 
--- Terminal ANSI 0..15
+-- Terminal ANSI 0..15 (bright row reuses the syntax inks, as in the dark palette;
+-- every colour except 7 and 15 reaches WCAG AA on `bg`)
 M.ansi = {
   [0] = M.fg,
   [1] = "#C8103F",
   [2] = "#0E7A64",
-  [3] = "#946000",
+  [3] = M.gold,
   [4] = M.blue,
   [5] = "#C2125C",
   [6] = "#0A7682",
   [7] = "#D8D4CC",
   [8] = "#5E6A7D",
-  [9] = "#D62A58",
-  [10] = "#13876F",
-  [11] = "#A56E0A",
+  [9] = M.coral,
+  [10] = M.teal,
+  [11] = M.yellow,
   [12] = "#2F6CC0",
-  [13] = "#C93578",
-  [14] = "#0E8593",
+  [13] = M.pink,
+  [14] = "#0B7986",
   [15] = M.white,
 }
 

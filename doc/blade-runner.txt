@@ -199,6 +199,10 @@ See `extras/vim/gvimrc.example` for a complete MacVim configuration, including
   (macOS & Linux; theme-scoped, can be listed with the dark bloom shaders)
 - `extras/terminal-app/blade-runner.terminal` — macOS Terminal.app profile
 - `extras/vim/gvimrc.example` — Example MacVim `~/.gvimrc`
+- `extras/{alacritty,kitty,wezterm,foot,warp,windows-terminal}/` — other
+  terminals (dark only)
+- `extras/{tmux,zellij}/`, `extras/{bat,btop,delta,fzf,lazygit}/`,
+  `extras/helix/` — multiplexers, CLI tools and Helix (dark only)
 
 ==============================================================================
 vim:tw=78:ts=8:ft=help:norl:

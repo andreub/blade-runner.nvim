@@ -106,7 +106,7 @@ window-colorspace = display-p3
 <details>
 <summary><strong>Light Variant</strong> (<code>blade-runner-light</code>)</summary>
 
-A daylight counterpart with the same syntax roles. Inks are deepened so every syntax color reaches WCAG AA (≥ 4.5:1) on the `#F3F1EC` background. It ships in the same repository as the dark theme, so the install steps are the same; only the colorscheme name and the Ghostty files change.
+A daylight counterpart with the same syntax roles. Inks are deepened so every syntax color and terminal ANSI color (except the white slots 7 and 15) reaches WCAG AA (≥ 4.5:1) on the `#F3F1EC` background. As in the dark theme, the bright ANSI row reuses the syntax inks. It ships in the same repository as the dark theme, so the install steps are the same; only the colorscheme name and the Ghostty files change.
 
 **Neovim** (`lazy.nvim`): same file as the dark theme, `~/.config/nvim/lua/plugins/blade-runner.lua` (see the Neovim section for a fresh config), loading the light variant:
 
