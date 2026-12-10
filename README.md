@@ -5,7 +5,7 @@ A neon-noir dark colorscheme for **Neovim**, **Vim 9**, **MacVim**, **Ghostty**,
 ![Blade Runner in Neovim and Ghostty](https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-ghostty-nvim.png)
 
 > [!NOTE]
-> **How the glow works:** The colorscheme provides the crisp neon-noir palette everywhere (Neovim, Vim 9, MacVim, Terminal.app, and any other terminal or Neovim GUI). Optional neon halation comes from Ghostty's GPU `custom-shader` on macOS and Linux — Neovim and Vim 9 (with this colorscheme), `tmux` (with truecolor passthrough), and CLIs using Ghostty's ANSI palette inherit the glow automatically. Other terminal editors (such as Helix, Kakoune, or `emacs -nw`) do not have bundled themes here and only glow if configured to use the terminal's default background and ANSI colors.
+> **How the glow works:** The colorscheme provides the crisp neon-noir palette everywhere (Neovim, Vim 9, MacVim, Terminal.app, and any other terminal or Neovim GUI). Optional neon halation comes from Ghostty's GPU `custom-shader` on macOS and Linux — Neovim and Vim 9 (with this colorscheme), `tmux` (with truecolor passthrough), and CLIs using Ghostty's ANSI palette inherit the glow automatically. Other terminal editors (such as Kakoune or `emacs -nw`) do not have bundled themes here and only glow if configured to use the terminal's default background and ANSI colors.
 
 ## Previews
 
@@ -202,6 +202,32 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 
 </details>
 
+<details>
+<summary><strong>More Terminals, Multiplexers &amp; CLI Tools</strong> (14 extras)</summary>
+
+| Category | App | Config |
+| --- | --- | --- |
+| Terminal | Alacritty | [`extras/alacritty/blade-runner.toml`](extras/alacritty/blade-runner.toml) |
+| Terminal | Kitty | [`extras/kitty/blade-runner.conf`](extras/kitty/blade-runner.conf) |
+| Terminal | WezTerm | [`extras/wezterm/blade-runner.toml`](extras/wezterm/blade-runner.toml) |
+| Terminal | Foot | [`extras/foot/blade-runner.ini`](extras/foot/blade-runner.ini) |
+| Terminal | Warp | [`extras/warp/blade_runner.yaml`](extras/warp/blade_runner.yaml) |
+| Terminal | Windows Terminal | [`extras/windows-terminal/blade-runner.json`](extras/windows-terminal/blade-runner.json) |
+| Multiplexer | tmux | [`extras/tmux/blade-runner.tmux`](extras/tmux/blade-runner.tmux) |
+| Multiplexer | Zellij | [`extras/zellij/blade-runner.kdl`](extras/zellij/blade-runner.kdl) |
+| CLI / TUI | bat | [`extras/bat/Blade Runner.tmTheme`](extras/bat/Blade%20Runner.tmTheme) |
+| CLI / TUI | btop | [`extras/btop/blade-runner.theme`](extras/btop/blade-runner.theme) |
+| CLI / TUI | delta | [`extras/delta/blade-runner.gitconfig`](extras/delta/blade-runner.gitconfig) |
+| CLI / TUI | fzf | [`extras/fzf/blade-runner.sh`](extras/fzf/blade-runner.sh) |
+| CLI / TUI | lazygit | [`extras/lazygit/blade-runner.yml`](extras/lazygit/blade-runner.yml) |
+| Editor | Helix | [`extras/helix/blade-runner.toml`](extras/helix/blade-runner.toml) |
+
+![Blade Runner companion terminals and multiplexers](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-extras-terminals.png)
+
+![Blade Runner companion CLI tools and editors](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-extras-tools.png)
+
+</details>
+
 ## Syntax Palette
 
 `blade-runner-bloom-h.glsl` + `blade-runner-bloom-v.glsl` run a two-pass separable selective bloom: high-saturation syntax accents receive a soft neon halo for maximum readability, while variables, properties, strings, comments, and links stay crisp.
@@ -233,5 +259,5 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 </p>
 
 <p align="center">
-  <sub>Companion to <a href="https://github.com/alibi85/blade-runner-zed">Blade Runner for Zed</a><br>Blade Runner is based on the great <a href="https://github.com/AhmedAbdulrahman/aylin-vscode-theme">Aylin</a> theme.</sub>
+  <sub>Companion to <a href="https://github.com/alibi85/blade-runner-zed">Blade Runner for Zed</a><br>Blade Runner is based on the great <a href="https://github.com/AhmedAbdulrahman/aylin.vim">Aylin</a> theme</sub>
 </p>
