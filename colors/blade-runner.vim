@@ -5,6 +5,10 @@ if has('nvim')
   lua require("blade-runner").load()
   finish
 endif
+if get(g:, 'blade_runner_follow_background', 0) && &background !=# 'dark'
+  runtime colors/blade-runner-light.vim
+  finish
+endif
 
 hi clear
 if exists('syntax_on')
