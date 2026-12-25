@@ -25,13 +25,13 @@ hi Added guifg=#0A735F guibg=#C3D6D1 gui=NONE ctermfg=23 ctermbg=252 cterm=NONE
 hi Changed guifg=#8A5E14 guibg=#E3D6C2 gui=NONE ctermfg=94 ctermbg=187 cterm=NONE
 hi ColorColumn guibg=#EAE7E1 gui=NONE ctermbg=254 cterm=NONE
 hi Conceal guifg=#5A6575 gui=NONE ctermfg=60 cterm=NONE
-hi CurSearch guifg=#F3F1EC guibg=#9A5A00 gui=NONE ctermfg=255 ctermbg=94 cterm=NONE
-hi Cursor guifg=#F3F1EC guibg=#CC1256 gui=NONE ctermfg=255 ctermbg=161 cterm=NONE
+hi CurSearch guifg=#1A2233 guibg=#9EB7D7 gui=bold ctermfg=235 ctermbg=146 cterm=bold
+hi Cursor guifg=#F3F1EC guibg=#1A2233 gui=NONE ctermfg=255 ctermbg=235 cterm=NONE
 hi CursorColumn guibg=#EAE7E1 gui=NONE ctermbg=254 cterm=NONE
-hi CursorIM guifg=#F3F1EC guibg=#CC1256 gui=NONE ctermfg=255 ctermbg=161 cterm=NONE
+hi CursorIM guifg=#F3F1EC guibg=#1A2233 gui=NONE ctermfg=255 ctermbg=235 cterm=NONE
 hi CursorLine guibg=#EAE7E1 gui=NONE ctermbg=254 cterm=NONE
 hi CursorLineFold guifg=#9A5A00 guibg=#EAE7E1 gui=NONE ctermfg=94 ctermbg=254 cterm=NONE
-hi CursorLineNr guifg=#9A5A00 guibg=#EAE7E1 gui=NONE ctermfg=94 ctermbg=254 cterm=NONE
+hi CursorLineNr guifg=#6B5A2E guibg=#EAE7E1 gui=NONE ctermfg=239 ctermbg=254 cterm=NONE
 hi CursorLineSign guibg=#EAE7E1 gui=NONE ctermbg=254 cterm=NONE
 hi DiffAdd guibg=#C3D6D1 gui=NONE ctermbg=252 cterm=NONE
 hi DiffChange guibg=#E3D6C2 gui=NONE ctermbg=187 cterm=NONE
@@ -44,7 +44,7 @@ hi FloatBorder guifg=#C9C5BD guibg=#E9E6DF gui=NONE ctermfg=251 ctermbg=254 cter
 hi FloatTitle guifg=#0A735F guibg=#E9E6DF gui=bold ctermfg=23 ctermbg=254 cterm=bold
 hi FoldColumn guifg=#A8ADB4 guibg=#F3F1EC gui=NONE ctermfg=145 ctermbg=255 cterm=NONE
 hi Folded guifg=#6E7782 guibg=#EAE7E1 gui=italic ctermfg=243 ctermbg=254 cterm=italic
-hi IncSearch guifg=#F3F1EC guibg=#CC1256 gui=NONE ctermfg=255 ctermbg=161 cterm=NONE
+hi IncSearch guifg=#1A2233 guibg=#C9DCF5 gui=bold ctermfg=235 ctermbg=189 cterm=bold
 hi LineNr guifg=#A8ADB4 guibg=#F3F1EC gui=NONE ctermfg=145 ctermbg=255 cterm=NONE
 hi LineNrAbove guifg=#A8ADB4 guibg=#F3F1EC gui=NONE ctermfg=145 ctermbg=255 cterm=NONE
 hi LineNrBelow guifg=#A8ADB4 guibg=#F3F1EC gui=NONE ctermfg=145 ctermbg=255 cterm=NONE
@@ -67,7 +67,7 @@ hi PmenuThumb guibg=#C9C5BD gui=NONE ctermbg=251 cterm=NONE
 hi Question guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi QuickFixLine guibg=#EAE7E1 gui=NONE ctermbg=254 cterm=NONE
 hi Removed guifg=#C8103F guibg=#EBCCD0 gui=NONE ctermfg=161 ctermbg=188 cterm=NONE
-hi Search guifg=#1A2233 guibg=#D9C3A5 gui=NONE ctermfg=235 ctermbg=181 cterm=NONE
+hi Search guifg=#1A2233 guibg=#C7C8C9 gui=NONE ctermfg=235 ctermbg=251 cterm=NONE
 hi SignColumn guifg=#A8ADB4 guibg=#F3F1EC gui=NONE ctermfg=145 ctermbg=255 cterm=NONE
 hi SpecialKey guifg=#A8ADB4 gui=NONE ctermfg=145 cterm=NONE
 hi SpellBad guisp=#C8002C gui=undercurl ctermfg=160 cterm=underline
@@ -82,7 +82,7 @@ hi Substitute guifg=#F3F1EC guibg=#C4245F gui=NONE ctermfg=255 ctermbg=161 cterm
 hi TabLine guifg=#5A6575 guibg=#E9E6DF gui=NONE ctermfg=60 ctermbg=254 cterm=NONE
 hi TabLineFill guifg=#5A6575 guibg=#E9E6DF gui=NONE ctermfg=60 ctermbg=254 cterm=NONE
 hi TabLineSel guifg=#1A2233 guibg=#F3F1EC gui=NONE ctermfg=235 ctermbg=255 cterm=NONE
-hi TermCursor guifg=#F3F1EC guibg=#CC1256 gui=NONE ctermfg=255 ctermbg=161 cterm=NONE
+hi TermCursor guifg=#F3F1EC guibg=#1A2233 gui=NONE ctermfg=255 ctermbg=235 cterm=NONE
 hi TermCursorNC guifg=#F3F1EC guibg=#5A6575 gui=NONE ctermfg=255 ctermbg=60 cterm=NONE
 hi Title guifg=#0A735F gui=bold ctermfg=23 cterm=bold
 hi VertSplit guifg=#DAD6CE guibg=#F3F1EC gui=NONE ctermfg=188 ctermbg=255 cterm=NONE
@@ -103,9 +103,13 @@ hi diffNewFile guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi diffOldFile guifg=#C8103F gui=NONE ctermfg=161 cterm=NONE
 hi diffRemoved guifg=#C8103F guibg=#EBCCD0 gui=NONE ctermfg=161 ctermbg=188 cterm=NONE
 hi diffSubname guifg=#5A6575 gui=NONE ctermfg=60 cterm=NONE
-hi lCursor guifg=#F3F1EC guibg=#CC1256 gui=NONE ctermfg=255 ctermbg=161 cterm=NONE
+hi lCursor guifg=#F3F1EC guibg=#1A2233 gui=NONE ctermfg=255 ctermbg=235 cterm=NONE
 
 " Standard Syntax
+hi BladeRunnerLiteral guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
+hi BladeRunnerModifier guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
+hi BladeRunnerPrimitive guifg=#B23F1C gui=NONE ctermfg=130 cterm=NONE
+hi BladeRunnerReceiver guifg=#24698A gui=italic ctermfg=24 cterm=italic
 hi BladeRunnerSqlKeyword guifg=#6B5A2E gui=bold ctermfg=239 cterm=bold
 hi Boolean guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
 hi Character guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
@@ -113,27 +117,27 @@ hi Comment guifg=#6E7782 gui=italic ctermfg=243 cterm=italic
 hi Conditional guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
 hi Constant guifg=#1A2233 gui=NONE ctermfg=235 cterm=NONE
 hi Debug guifg=#C8103F gui=NONE ctermfg=161 cterm=NONE
-hi Define guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
+hi Define guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
 hi Delimiter guifg=#5A6575 gui=NONE ctermfg=60 cterm=NONE
 hi Error guifg=#C8002C gui=NONE ctermfg=160 cterm=NONE
 hi Exception guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
 hi Float guifg=#C8103F gui=NONE ctermfg=161 cterm=NONE
 hi Function guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi Identifier guifg=#1A2233 gui=NONE ctermfg=235 cterm=NONE
-hi Include guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
+hi Include guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
 hi Keyword guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
 hi Label guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
-hi Macro guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
+hi Macro guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
 hi Number guifg=#C8103F gui=NONE ctermfg=161 cterm=NONE
 hi Operator guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
-hi PreCondit guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
-hi PreProc guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
+hi PreCondit guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
+hi PreProc guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
 hi Repeat guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
 hi Special guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
 hi SpecialChar guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
 hi SpecialComment guifg=#6E7782 gui=italic ctermfg=243 cterm=italic
 hi Statement guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
-hi StorageClass guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
+hi StorageClass guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
 hi String guifg=#6B5A2E gui=NONE ctermfg=239 cterm=NONE
 hi Structure guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
 hi Tag guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
@@ -143,6 +147,19 @@ hi Typedef guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
 hi Underlined guifg=#067266 gui=underline ctermfg=23 cterm=underline
 
 " Filetypes
+hi cDefine guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
+hi cInclude guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
+hi cPreCondit guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
+hi cPreProc guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
+hi cStorageClass guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
+hi cppModifier guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
+hi cppStorageClass guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
+hi csAccessModifier guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
+hi csModifier guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
+hi csPreCondit guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
+hi csPreProc guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
+hi csStorage guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
+hi csType guifg=#B23F1C gui=NONE ctermfg=130 cterm=NONE
 hi cssClassName guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
 hi cssIdentifier guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi cssProp guifg=#24698A gui=NONE ctermfg=24 cterm=NONE
@@ -176,6 +193,9 @@ hi goVarArgs guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
 hi htmlArg guifg=#24698A gui=NONE ctermfg=24 cterm=NONE
 hi htmlSpecialTagName guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi htmlTagName guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
+hi javascriptExport guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
+hi javascriptIdentifier guifg=#24698A gui=italic ctermfg=24 cterm=italic
+hi javascriptVariable guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
 hi jsonBoolean guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
 hi jsonKeyword guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi jsonNull guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
@@ -198,18 +218,35 @@ hi markdownLinkText guifg=#C2185C gui=NONE ctermfg=125 cterm=NONE
 hi markdownListMarker guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi markdownStrike guifg=#6E7782 gui=strikethrough ctermfg=243 cterm=NONE
 hi markdownUrl guifg=#067266 gui=NONE ctermfg=23 cterm=NONE
+hi phpDefine guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
+hi phpDocCustomTags guifg=#756C00 gui=italic ctermfg=94 cterm=italic
+hi phpDocTags guifg=#756C00 gui=italic ctermfg=94 cterm=italic
+hi phpSpecialFunction guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
+hi phpStorageClass guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
 hi pythonBoolean guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
 hi pythonBuiltin guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
+hi pythonClass guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
+hi pythonClassVar guifg=#24698A gui=italic ctermfg=24 cterm=italic
 hi pythonConstant guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
 hi pythonDecorator guifg=#756C00 gui=italic ctermfg=94 cterm=italic
 hi pythonDecoratorName guifg=#756C00 gui=italic ctermfg=94 cterm=italic
+hi pythonExceptions guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
+hi pythonInclude guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
 hi pythonNone guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
+hi pythonSelf guifg=#24698A gui=italic ctermfg=24 cterm=italic
+hi rubyBoolean guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
+hi rubyClassVariable guifg=#24698A gui=NONE ctermfg=24 cterm=NONE
+hi rubyDefine guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
+hi rubyInstanceVariable guifg=#24698A gui=NONE ctermfg=24 cterm=NONE
+hi rubyPseudoVariable guifg=#24698A gui=italic ctermfg=24 cterm=italic
 hi rustAttribute guifg=#756C00 gui=italic ctermfg=94 cterm=italic
 hi rustDerive guifg=#756C00 gui=italic ctermfg=94 cterm=italic
 hi rustDeriveTrait guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
 hi rustLifetime guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi rustMacro guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi rustModPath guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
+hi rustSelf guifg=#24698A gui=italic ctermfg=24 cterm=italic
+hi rustStorage guifg=#C4245F gui=NONE ctermfg=161 cterm=NONE
 hi rustTrait guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
 hi rustType guifg=#B23F1C gui=NONE ctermfg=130 cterm=NONE
 hi sqlComment guifg=#6E7782 gui=italic ctermfg=243 cterm=italic
@@ -222,20 +259,30 @@ hi sqlString guifg=#6B5A2E gui=NONE ctermfg=239 cterm=NONE
 hi sqlType guifg=#B23F1C gui=NONE ctermfg=130 cterm=NONE
 hi tomlKey guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi tomlTable guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
+hi typescriptAccessibilityModifier guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
 hi typescriptAliasDeclaration guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
 hi typescriptBraces guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
 hi typescriptCall guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi typescriptClassName guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
+hi typescriptConsoleMethod guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
+hi typescriptDOMFormProp guifg=#24698A gui=NONE ctermfg=24 cterm=NONE
+hi typescriptExport guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
+hi typescriptFuncCallArg guifg=#1A2233 gui=NONE ctermfg=235 cterm=NONE
 hi typescriptFuncName guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi typescriptGlobal guifg=#1A2233 gui=NONE ctermfg=235 cterm=NONE
 hi typescriptGlobalMethod guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
+hi typescriptIdentifier guifg=#24698A gui=italic ctermfg=24 cterm=italic
 hi typescriptInterfaceName guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
 hi typescriptMember guifg=#24698A gui=NONE ctermfg=24 cterm=NONE
+hi typescriptObjectMethod guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi typescriptParens guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
 hi typescriptPredefinedType guifg=#B23F1C gui=NONE ctermfg=130 cterm=NONE
 hi typescriptProp guifg=#24698A gui=NONE ctermfg=24 cterm=NONE
+hi typescriptReadonlyModifier guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
 hi typescriptRegexpString guifg=#756C00 guibg=#E9E6D9 gui=NONE ctermfg=94 ctermbg=254 cterm=NONE
+hi typescriptStringMethod guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi typescriptTypeReference guifg=#8A5E14 gui=NONE ctermfg=94 cterm=NONE
+hi typescriptVariable guifg=#1F5FB8 gui=NONE ctermfg=25 cterm=NONE
 hi yamlBlockMappingKey guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi yamlBool guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE
 hi yamlNull guifg=#756C00 gui=NONE ctermfg=94 cterm=NONE

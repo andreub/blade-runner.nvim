@@ -19,8 +19,8 @@ variant is also included (see |blade-runner-light|).
 
 All palette values are defined in `lua/blade-runner/palette.lua`. Derived
 files (`colors/blade-runner.vim`, `after/syntax/python.vim`, Ghostty theme,
-bloom shader constants, and the README palette table) are generated via
-`scripts/build.lua`.
+bloom shader constants, and the README palette tables and light swatches)
+are generated via `scripts/build.lua`.
 
 ==============================================================================
 2. USAGE                                                  *blade-runner-usage*
@@ -96,6 +96,7 @@ returns one plugin spec):
         follow_background = true,
         rainbow_brackets = true,
         sql_strings = true,
+        keyword_balance = true,
         transparent = false,
         terminal_colors = true,
         on_highlights = nil,
@@ -140,6 +141,15 @@ The first `nvim` start installs lazy.nvim and the colorscheme.
     `BladeRunnerSqlKeyword`, skipping escape sequences and interpolated
     expressions. Automatically disabled and cleared when switching to another
     colorscheme.
+
+                                                *blade-runner-keyword_balance*
+`keyword_balance` (boolean, default: `true`)
+    In JavaScript/TypeScript, PHP, C/C++ and C#, recolor modifiers, literals,
+    receivers (`this`, `super`, `base`) and primitive types that would
+    otherwise be keyword pink, using `BladeRunnerModifier`,
+    `BladeRunnerLiteral`, `BladeRunnerReceiver` and `BladeRunnerPrimitive`.
+    Other filetypes are left untouched. Works in both variants. Automatically
+    disabled and cleared when switching to another colorscheme.
 
                                                     *blade-runner-transparent*
 `transparent` (boolean, default: `false`)

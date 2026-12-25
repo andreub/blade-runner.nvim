@@ -271,7 +271,7 @@ local function build_ghostty_theme(palette, file, title, source)
     "",
     "background = " .. palette.bg,
     "foreground = " .. palette.fg,
-    "cursor-color = " .. palette.cursor,
+    "cursor-color = " .. palette.fg,
     "cursor-text = " .. palette.bg,
     "selection-background = " .. palette.selection_solid,
     "selection-foreground = " .. palette.fg,
@@ -338,29 +338,31 @@ local function build_bloom_shader()
     { "BG_DIAG_WRN", palette.diag_warn_bg, "diagnostic warning virtual text bg" },
     { "BG_SELECT", palette.selection, "visual selection tint" },
     { "BG_SEARCH", palette.search_bg, "search highlight tint" },
+    { "BG_SEARCH_ACT", palette.search_active_bg, "active search highlight tint" },
     { "BG_DOC_WRT", palette.doc_write_bg, "LspReferenceWrite tint" },
     { "BG_MPAREN", palette.match_paren_bg, "MatchParen / active parameter tint" },
   }
   -- Ordered by RGB hue sector relative to BG0:
   -- [0..2] Teal/Green/Cyan, [3] Blue, [4..6] Yellow/Gold/Amber, [7..8] Coral/Warn, [9..15] Pink/Red/Magenta
   -- Fields: { name, hex, tol, outerGain, outerSigma2x, moatK, comment }
+  local SIGMA_V = 11.10
   local glowing_tokens = {
-    { "C_TEAL",    palette.teal,     0.048, 1.60, 12.00, 1.55, "functions / methods / headings (Widest 490)" },
-    { "C_GRN",     palette.ansi[2],  0.048, 1.60, 12.00, 1.55, "ANSI green (Widest 490)" },
-    { "C_CYN",     palette.ansi[6],  0.048, 1.55, 12.00, 1.55, "ANSI cyan (Widest 490)" },
-    { "C_BLUE",    palette.blue,     0.048, 0.32,  5.76, 1.45, "operators / brackets (Shimmer 460)" },
-    { "C_YELLOW",  palette.yellow,   0.036, 1.05, 10.80, 1.90, "builtins / booleans / attributes / escapes (Strong 475)" },
-    { "C_GOLD",    palette.gold,     0.045, 0.85, 10.08, 2.10, "types / interfaces (Balanced 470)" },
-    { "C_AMBER",   palette.amber,    0.045, 0.82, 10.08, 2.10, "ANSI yellow / active line nr (Balanced 470)" },
-    { "C_CORAL",   palette.coral,    0.048, 1.10, 11.04, 1.90, "built-in types / bold (Strong 475)" },
-    { "C_WARN",    palette.warning,  0.048, 1.00, 10.50, 1.90, "diagnostic warning (Strong 475)" },
-    { "C_PINK",    palette.pink,     0.045, 1.15, 11.04, 1.85, "keywords (Strong 475)" },
-    { "C_BRTMAG",  palette.ansi[13], 0.045, 1.15, 11.04, 1.85, "ANSI bright magenta (Strong 475)" },
-    { "C_RED",     palette.red,      0.048, 1.10, 11.04, 1.90, "numbers / italic / crimson (Strong 475)" },
-    { "C_ANSIRED", palette.ansi[1],  0.048, 1.10, 11.04, 1.90, "ANSI red (Strong 475)" },
-    { "C_BRTRED",  palette.ansi[9],  0.026, 1.10, 11.04, 1.90, "ANSI bright red (Strong 475; tol=0.026 keeps #FF6090 crisp)" },
-    { "C_CURSOR",  palette.cursor,   0.048, 1.05, 10.50, 1.85, "cursor / ANSI magenta (Strong 475)" },
-    { "C_ERR",     palette.error,    0.048, 1.05, 10.50, 1.85, "diagnostic error (Strong 475)" },
+    { "C_TEAL",    palette.teal,     0.048, 1.20, 12.00, 1.55, "functions / methods / headings (Widest 490)" },
+    { "C_GRN",     palette.ansi[2],  0.048, 1.20, 12.00, 1.55, "ANSI green (Widest 490)" },
+    { "C_CYN",     palette.ansi[6],  0.048, 1.16, 12.00, 1.55, "ANSI cyan (Widest 490)" },
+    { "C_BLUE",    palette.blue,     0.048, 0.30,  5.76, 1.45, "operators / brackets (Shimmer 460)" },
+    { "C_YELLOW",  palette.yellow,   0.036, 0.80, 10.80, 1.90, "builtins / booleans / attributes / escapes (Strong 475)" },
+    { "C_GOLD",    palette.gold,     0.045, 0.65, 10.08, 2.10, "types / interfaces (Balanced 470)" },
+    { "C_AMBER",   palette.amber,    0.045, 0.62, 10.08, 2.10, "ANSI yellow / active line nr (Balanced 470)" },
+    { "C_CORAL",   palette.coral,    0.048, 0.82, 11.04, 1.90, "built-in types / bold (Strong 475)" },
+    { "C_WARN",    palette.warning,  0.048, 0.75, 10.50, 1.90, "diagnostic warning (Strong 475)" },
+    { "C_PINK",    palette.pink,     0.045, 0.86, 11.04, 1.85, "keywords (Strong 475)" },
+    { "C_BRTMAG",  palette.ansi[13], 0.045, 0.86, 11.04, 1.85, "ANSI bright magenta (Strong 475)" },
+    { "C_RED",     palette.red,      0.048, 0.82, 11.04, 1.90, "numbers / italic / crimson (Strong 475)" },
+    { "C_ANSIRED", palette.ansi[1],  0.048, 0.82, 11.04, 1.90, "ANSI red (Strong 475)" },
+    { "C_BRTRED",  palette.ansi[9],  0.026, 0.82, 11.04, 1.90, "ANSI bright red (Strong 475; tol=0.026 keeps #FF6090 crisp)" },
+    { "C_CURSOR",  palette.cursor,   0.048, 0.80, 10.50, 1.85, "cursor / ANSI magenta (Strong 475)" },
+    { "C_ERR",     palette.error,    0.048, 0.80, 10.50, 1.85, "diagnostic error (Strong 475)" },
   }
 
   local lines = {
@@ -376,6 +378,7 @@ local function build_bloom_shader()
   lines[#lines + 1] = "const vec3 BG1_SQ  = BG1 * BG1;"
   lines[#lines + 1] = ""
   lines[#lines + 1] = "// Tinted Blade Runner surfaces (excluded from glyph classification)"
+  lines[#lines + 1] = string.format("const int NUM_TINTED_SURFS = %d;", #surfaces_tinted)
   lines[#lines + 1] = string.format("const vec3 TINTED_SURFS[%d] = vec3[%d](", #surfaces_tinted, #surfaces_tinted)
   for i, item in ipairs(surfaces_tinted) do
     local comma = (i < #surfaces_tinted) and "," or ""
@@ -408,8 +411,8 @@ local function build_bloom_shader()
   for i, item in ipairs(glowing_tokens) do
     local comma = (i < #glowing_tokens) and "," or ""
     lines[#lines + 1] = string.format(
-      "    2.0 * (%.2f / (TWO_PI * (%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE))) * (%.2f / 11.10)%s // %s",
-      item[4], item[5], item[5], item[5], comma, item[1]
+      "    2.0 * (%.2f / (TWO_PI * (%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE))) * (%.2f / %.2f)%s // %s",
+      item[4], item[5], item[5], item[5], SIGMA_V, comma, item[1]
     )
   end
   lines[#lines + 1] = ");"
@@ -504,44 +507,122 @@ local function build_light_bloom_shader()
   ))
 end
 
--- 5. README.md (Syntax Palette table)
-local function build_readme_palette()
-  local rows = {
-    { "Background", "background.svg", "Background " .. palette.bg, palette.bg },
-    { "Function / Method", "function.svg", "render() no glow vs glow", palette.teal },
-    { "Keyword", "keyword.svg", "return no glow vs glow", palette.pink },
-    { "Built-in Type", "builtin.svg", "string no glow vs glow", palette.coral },
-    { "Number", "number.svg", "2019 no glow vs glow", palette.red },
-    { "Type / Interface", "type.svg", "Tyrell no glow vs glow", palette.gold },
-    { "String", "string.svg", "SELECT string", palette.cream },
-    { "Attribute / Constant", "attribute.svg", "@inline no glow vs glow", palette.yellow },
-    { "Operator / Bracket", "operator.svg", ":= { } no glow vs glow", palette.blue },
-    { "Property / Field", "property.svg", ".nexus", palette.ice },
-    { "Foreground / Var", "foreground.svg", "deckard", palette.fg },
-    { "Comment", "comment.svg", "// note", palette.fg_dim },
-    { "Link Text", "link-text.svg", "[docs]", palette.link },
-    { "Link URI", "link-uri.svg", "zed.dev", palette.accent },
-  }
+-- 5. README.md (Syntax Palette tables) and assets/palette/light/*.svg
+local PALETTE_ROWS = {
+  { "Background", "background.svg", "Background", "bg" },
+  { "Function / Method", "function.svg", "render() no glow vs glow", "teal" },
+  { "Keyword", "keyword.svg", "return no glow vs glow", "pink" },
+  { "Built-in Type", "builtin.svg", "string no glow vs glow", "coral" },
+  { "Number", "number.svg", "2019 no glow vs glow", "red" },
+  { "Type / Interface", "type.svg", "Tyrell no glow vs glow", "gold" },
+  { "String", "string.svg", "SELECT string", "cream" },
+  { "Attribute / Constant", "attribute.svg", "@inline no glow vs glow", "yellow" },
+  { "Operator / Bracket", "operator.svg", ":= { } no glow vs glow", "blue" },
+  { "Property / Field", "property.svg", ".nexus", "ice" },
+  { "Foreground / Var", "foreground.svg", "deckard", "fg" },
+  { "Comment", "comment.svg", "// note", "fg_dim" },
+  { "Link Text", "link-text.svg", "[docs]", "link" },
+  { "Link URI", "link-uri.svg", "zed.dev", "accent" },
+}
 
+local function readme_palette_table(p, dir)
   local lines = {
     "| Scope | No Glow / Glow | HEX |",
     "| --- | :---: | --- |",
   }
-  for _, r in ipairs(rows) do
+  for _, r in ipairs(PALETTE_ROWS) do
+    local alt = r[4] == "bg" and (r[3] .. " " .. p.bg) or r[3]
     lines[#lines + 1] = string.format(
-      '| %s | <img src="assets/palette/%s" alt="%s" width="198" height="32"> | `%s` |',
-      r[1], r[2], r[3], r[4]
+      '| %s | <img src="%s/%s" alt="%s" width="198" height="32"> | `%s` |',
+      r[1], dir, r[2], alt, p[r[4]]
     )
   end
+  return table.concat(lines, "\n")
+end
 
+local function build_readme_palette()
   local src = read_file("README.md")
-  local updated = replace_block(
+  src = replace_block(
     src,
     "<!-- BEGIN GENERATED PALETTE -->",
     "<!-- END GENERATED PALETTE -->",
-    table.concat(lines, "\n")
+    readme_palette_table(palette, "assets/palette")
   )
-  write_file("README.md", updated)
+  src = replace_block(
+    src,
+    "<!-- BEGIN GENERATED LIGHT PALETTE -->",
+    "<!-- END GENERATED LIGHT PALETTE -->",
+    readme_palette_table(palette_light, "assets/palette/light")
+  )
+  write_file("README.md", src)
+end
+
+local function smoothstep(e0, e1, x)
+  local t = math.max(0, math.min(1, (x - e0) / (e1 - e0)))
+  return t * t * (3 - 2 * t)
+end
+
+-- Same weight as inkWeight() in blade-runner-light-bloom.glsl: 0 = crisp, 1 = full halo.
+local function light_ink_weight(hex)
+  local r, g, b = hex_to_rgb(hex)
+  local luma = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return smoothstep(0.16, 0.30, math.max(r, g, b) - math.min(r, g, b)) * (1 - smoothstep(0.50, 0.66, luma))
+end
+
+-- Fully saturated hue the light shader emits for an ink.
+local function light_neon_hue(hex)
+  local r, g, b = hex_to_rgb(hex)
+  local mn, mx = math.min(r, g, b), math.max(r, g, b)
+  local function ch(c)
+    return math.floor((c - mn) / (mx - mn) * 255 + 0.5)
+  end
+  return string.format("#%02X%02X%02X", ch(r), ch(g), ch(b))
+end
+
+-- Light swatches reuse the glyph outlines of the dark ones, recolored for the light palette.
+local function build_light_palette_svgs()
+  local function p3(hex)
+    return string.format("color(display-p3 %.4f %.4f %.4f)", hex_to_rgb(hex))
+  end
+  local function css(prop, hex)
+    return string.format("%s:%s;%s:%s", prop, hex, prop, p3(hex))
+  end
+  local rect = '<rect class="bg" x="%s" y="0.5" width="95" height="31" rx="6" stroke-width="1"/>'
+  local rects = string.format(rect, "0.5") .. string.format(rect, "102.5")
+  local bg_css = ".bg{" .. css("fill", palette_light.bg) .. ";" .. css("stroke", palette_light.border) .. "}"
+  for _, r in ipairs(PALETTE_ROWS) do
+    local style, defs, body = bg_css, "", ""
+    if r[4] ~= "bg" then
+      local ink = palette_light[r[4]]
+      local dark = read_file("assets/palette/" .. r[2])
+      local transform, d = dark:match('<path [^>]-transform="([^"]+)" d="([^"]+)"')
+      assert(d, "no glyph path in assets/palette/" .. r[2])
+      style = style .. ".fg{" .. css("fill", ink) .. ";" .. css("stroke", ink) .. ";stroke-width:0.38;stroke-linejoin:round}"
+      defs = string.format('<path id="p" transform="%s" d="%s"/>', transform, d)
+      body = '<use class="fg" href="#p"/>'
+      local weight = light_ink_weight(ink)
+      if weight > 0 then
+        local hue = light_neon_hue(ink)
+        style = style .. ".hl{" .. css("fill", hue) .. ";" .. css("stroke", hue) .. ";stroke-width:0.7;stroke-linejoin:round}"
+        defs = '<filter id="g" filterUnits="userSpaceOnUse" x="-20" y="-20" width="136" height="72">'
+          .. '<feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="b"/>'
+          .. '<feMerge><feMergeNode in="b"/><feMergeNode in="b"/></feMerge></filter>'
+          .. defs
+        body = body .. string.format(
+          '<g transform="translate(102,0)"><use class="hl" href="#p" filter="url(#g)" opacity="%.2f"/><use class="fg" href="#p"/></g>',
+          0.42 * weight
+        )
+      else
+        body = body .. '<g transform="translate(102,0)"><use class="fg" href="#p"/></g>'
+      end
+      defs = "<defs>" .. defs .. "</defs>"
+    end
+    write_file(
+      "assets/palette/light/" .. r[2],
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 32" width="198" height="32"><style>'
+        .. style .. "</style>" .. defs .. rects .. body .. "</svg>\n"
+    )
+  end
 end
 
 -- 6. Companion extras (terminals, multiplexers, CLI/TUI tools, editors)
@@ -564,6 +645,7 @@ build_ghostty_theme(
 build_bloom_shader()
 build_light_bloom_shader()
 build_readme_palette()
+build_light_palette_svgs()
 build_extras()
 dofile(ROOT .. "/scripts/extras/herdr.lua").build(palette, palette_light, write_file)
 dofile(ROOT .. "/scripts/extras/herdr_app.lua").build(palette, palette_light, write_file)

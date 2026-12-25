@@ -9,7 +9,7 @@ bright_foreground = "#FFFFFF"
 
 [colors.cursor]
 text = "#141A28"
-cursor = "#FF2870"
+cursor = "#E8EEF5"
 
 [colors.vi_mode_cursor]
 text = "#141A28"
@@ -21,11 +21,11 @@ background = "#1858A8"
 
 [colors.search.matches]
 foreground = "#E8EEF5"
-background = "#4F422E"
+background = "#333C4B"
 
 [colors.search.focused_match]
-foreground = "#141A28"
-background = "#F0B040"
+foreground = "#E8EEF5"
+background = "#16335B"
 
 [colors.hints.start]
 foreground = "#141A28"
