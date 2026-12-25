@@ -216,7 +216,7 @@ jobs:
           nvim --headless --clean -u NONE --cmd 'set rtp^=.' -l scripts/test_follow.lua
           vim -Nu NONE -i NONE -es --cmd 'set rtp^=.' -S scripts/test_follow.vim
 
-      - name: Test keyword_balance and search contrast (dark + light)
+      - name: Test keyword_balance, search and menu contrast (dark + light)
         run: nvim --headless --clean -u NONE --cmd 'set rtp^=.' -l scripts/test_keyword_balance.lua
 
       - name: Verify Ghostty bloom shader (GLSL, palette, CursorLine, ripple)

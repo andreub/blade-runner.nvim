@@ -62,7 +62,7 @@ hi PmenuExtraSel guifg=#1A2233 guibg=#C9DCF5 gui=NONE ctermfg=235 ctermbg=189 ct
 hi PmenuKind guifg=#8A5E14 guibg=#E9E6DF gui=NONE ctermfg=94 ctermbg=254 cterm=NONE
 hi PmenuKindSel guifg=#8A5E14 guibg=#C9DCF5 gui=NONE ctermfg=94 ctermbg=189 cterm=NONE
 hi PmenuSbar guibg=#E9E6DF gui=NONE ctermbg=254 cterm=NONE
-hi PmenuSel guifg=#FFFFFF guibg=#C9DCF5 gui=NONE ctermfg=231 ctermbg=189 cterm=NONE
+hi PmenuSel guifg=#1A2233 guibg=#C9DCF5 gui=NONE ctermfg=235 ctermbg=189 cterm=NONE
 hi PmenuThumb guibg=#C9C5BD gui=NONE ctermbg=251 cterm=NONE
 hi Question guifg=#0A735F gui=NONE ctermfg=23 cterm=NONE
 hi QuickFixLine guibg=#EAE7E1 gui=NONE ctermbg=254 cterm=NONE
@@ -90,7 +90,7 @@ hi Visual guibg=#BDCCDF gui=NONE ctermbg=152 cterm=NONE
 hi VisualNOS guibg=#BDCCDF gui=NONE ctermbg=152 cterm=NONE
 hi WarningMsg guifg=#B23C08 gui=NONE ctermfg=130 cterm=NONE
 hi Whitespace guifg=#DDD9D1 gui=NONE ctermfg=188 cterm=NONE
-hi WildMenu guifg=#FFFFFF guibg=#C9DCF5 gui=NONE ctermfg=231 ctermbg=189 cterm=NONE
+hi WildMenu guifg=#1A2233 guibg=#C9DCF5 gui=NONE ctermfg=235 ctermbg=189 cterm=NONE
 hi WinBar guifg=#5A6575 guibg=#E9E6DF gui=NONE ctermfg=60 ctermbg=254 cterm=NONE
 hi WinBarNC guifg=#6E7782 guibg=#E9E6DF gui=NONE ctermfg=243 ctermbg=254 cterm=NONE
 hi WinSeparator guifg=#DAD6CE guibg=#F3F1EC gui=NONE ctermfg=188 ctermbg=255 cterm=NONE

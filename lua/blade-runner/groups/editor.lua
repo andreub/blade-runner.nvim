@@ -56,14 +56,14 @@ function M.get(c, opts)
     TabLineSel = { fg = c.fg, bg = c.bg },
 
     Pmenu = { fg = c.fg, bg = c.bg_dark },
-    PmenuSel = { fg = c.white, bg = c.selection_solid },
+    PmenuSel = { fg = c.selection_fg, bg = c.selection_solid },
     PmenuKind = { fg = c.gold, bg = c.bg_dark },
     PmenuKindSel = { fg = c.gold, bg = c.selection_solid },
     PmenuExtra = { fg = c.fg_muted, bg = c.bg_dark },
     PmenuExtraSel = { fg = c.fg, bg = c.selection_solid },
     PmenuSbar = { bg = c.bg_dark },
     PmenuThumb = { bg = c.border },
-    WildMenu = { fg = c.white, bg = c.selection_solid },
+    WildMenu = { fg = c.selection_fg, bg = c.selection_solid },
 
     ErrorMsg = { fg = c.error, bold = true },
     WarningMsg = { fg = c.warning },

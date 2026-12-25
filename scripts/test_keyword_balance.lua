@@ -1,4 +1,4 @@
--- Tests for keyword_balance and search highlights in both variants (Neovim).
+-- Tests for keyword_balance and search / menu selection contrast in both variants (Neovim).
 -- Run from the repo root:
 --   nvim --headless --clean -u NONE --cmd 'set rtp^=.' -l scripts/test_keyword_balance.lua
 
@@ -71,7 +71,10 @@ for _, name in ipairs({ "blade-runner", "blade-runner-light", "blade-runner" }) 
   eq(m.int, "BladeRunnerPrimitive", name .. " treesitter: int")
   eq(m["return"], nil, name .. " treesitter: return stays pink")
 
-  for _, group in ipairs({ "Search", "CurSearch", "IncSearch" }) do
+  for _, group in ipairs({
+    "Search", "CurSearch", "IncSearch",
+    "PmenuSel", "PmenuExtraSel", "WildMenu", "BlinkCmpMenuSelection", "LazyButtonActive",
+  }) do
     local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
     local ratio = contrast(hl.fg, hl.bg)
     assert(ratio >= 4.5, string.format("%s %s contrast %.2f < 4.5", name, group, ratio))
