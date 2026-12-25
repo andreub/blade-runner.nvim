@@ -19,8 +19,8 @@ variant is also included (see |blade-runner-light|).
 
 All palette values are defined in `lua/blade-runner/palette.lua`. Derived
 files (`colors/blade-runner.vim`, `after/syntax/python.vim`, Ghostty theme,
-bloom shader constants, and the README palette table) are generated via
-`scripts/build.lua`.
+bloom shader constants, and the README palette tables and light swatches)
+are generated via `scripts/build.lua`.
 
 ==============================================================================
 2. USAGE                                                  *blade-runner-usage*

@@ -1,8 +1,14 @@
 # Blade Runner for Neovim, MacVim & Ghostty
 
-A neon-noir dark colorscheme for **Neovim**, **Vim 9**, **MacVim**, **Ghostty**, and **macOS Terminal.app** — companion to [Blade Runner for Zed](https://github.com/alibi85/blade-runner-zed), with an optional Ghostty GPU bloom shader for neon glow.
+A neon-noir colorscheme, in dark and light variants, for **Neovim**, **Vim 9**, **MacVim**, **Ghostty**, and **macOS Terminal.app** — companion to [Blade Runner for Zed](https://github.com/alibi85/blade-runner-zed), with an optional Ghostty GPU bloom shader for neon glow.
 
-![Blade Runner in Neovim and Ghostty](https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-ghostty-nvim.png)
+<table>
+  <tr><th>Dark (<code>blade-runner</code>)</th><th>Light (<code>blade-runner-light</code>)</th></tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-dark-ghostty-nvim.png" alt="Blade Runner dark in Neovim and Ghostty"></td>
+    <td><img src="https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-light-ghostty-nvim.png" alt="Blade Runner Light in Neovim and Ghostty"></td>
+  </tr>
+</table>
 
 > [!NOTE]
 > **How the glow works:** The colorscheme provides the crisp neon-noir palette everywhere (Neovim, Vim 9, MacVim, Terminal.app, and any other terminal or Neovim GUI). Optional neon halation comes from Ghostty's GPU `custom-shader` on macOS and Linux — Neovim and Vim 9 (with this colorscheme), `tmux` (with truecolor passthrough), and CLIs using Ghostty's ANSI palette inherit the glow automatically. Other terminal editors (such as Kakoune or `emacs -nw`) do not have bundled themes here and only glow if configured to use the terminal's default background and ANSI colors.
@@ -11,13 +17,25 @@ A neon-noir dark colorscheme for **Neovim**, **Vim 9**, **MacVim**, **Ghostty**,
 
 ### Git Diff (`nvim -d` inside Ghostty)
 
-![Blade Runner Git Diff](https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-diff.png)
+**Dark**
+
+![Blade Runner dark Git Diff](https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-dark-diff.png)
+
+**Light**
+
+![Blade Runner Light Git Diff](https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-light-diff.png)
 
 ### Without Glow (MacVim & Non-Ghostty Terminals)
 
 _Exact same palette rendered without a GPU shader — representative of MacVim, macOS Terminal.app, Kitty, WezTerm, Alacritty, iTerm2, and Neovim GUIs (such as Neovide)._
 
-![Blade Runner in MacVim](https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-macvim.png)
+**Dark** (MacVim)
+
+![Blade Runner dark in MacVim](https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-macvim.png)
+
+**Light** (Ghostty with the shaders off)
+
+![Blade Runner Light without glow](https://raw.githubusercontent.com/andreub/blade-runner.nvim/assets/preview-light-no-glow.png)
 
 ## Installation
 
@@ -208,6 +226,8 @@ Add the `theme` line to the existing settings object; herdr-app applies it live.
 
 ## Syntax Palette
 
+### Dark (`blade-runner`)
+
 `blade-runner-bloom-h.glsl` + `blade-runner-bloom-v.glsl` run a two-pass separable selective bloom: high-saturation syntax accents receive a soft neon halo for maximum readability, while variables, properties, strings, comments, and links stay crisp.
 
 <!-- BEGIN GENERATED PALETTE -->
@@ -228,6 +248,29 @@ Add the `theme` line to the existing settings object; herdr-app applies it live.
 | Link Text | <img src="assets/palette/link-text.svg" alt="[docs]" width="198" height="32"> | `#FF6090` |
 | Link URI | <img src="assets/palette/link-uri.svg" alt="zed.dev" width="198" height="32"> | `#20C8B0` |
 <!-- END GENERATED PALETTE -->
+
+### Light (`blade-runner-light`)
+
+`blade-runner-light-bloom.glsl` runs a single-pass ink glow: saturated inks tint the paper around them, while the glyphs, plain text and comments stay crisp.
+
+<!-- BEGIN GENERATED LIGHT PALETTE -->
+| Scope | No Glow / Glow | HEX |
+| --- | :---: | --- |
+| Background | <img src="assets/palette/light/background.svg" alt="Background #F3F1EC" width="198" height="32"> | `#F3F1EC` |
+| Function / Method | <img src="assets/palette/light/function.svg" alt="render() no glow vs glow" width="198" height="32"> | `#0A735F` |
+| Keyword | <img src="assets/palette/light/keyword.svg" alt="return no glow vs glow" width="198" height="32"> | `#C4245F` |
+| Built-in Type | <img src="assets/palette/light/builtin.svg" alt="string no glow vs glow" width="198" height="32"> | `#B23F1C` |
+| Number | <img src="assets/palette/light/number.svg" alt="2019 no glow vs glow" width="198" height="32"> | `#C8103F` |
+| Type / Interface | <img src="assets/palette/light/type.svg" alt="Tyrell no glow vs glow" width="198" height="32"> | `#8A5E14` |
+| String | <img src="assets/palette/light/string.svg" alt="SELECT string" width="198" height="32"> | `#6B5A2E` |
+| Attribute / Constant | <img src="assets/palette/light/attribute.svg" alt="@inline no glow vs glow" width="198" height="32"> | `#756C00` |
+| Operator / Bracket | <img src="assets/palette/light/operator.svg" alt=":= { } no glow vs glow" width="198" height="32"> | `#1F5FB8` |
+| Property / Field | <img src="assets/palette/light/property.svg" alt=".nexus" width="198" height="32"> | `#24698A` |
+| Foreground / Var | <img src="assets/palette/light/foreground.svg" alt="deckard" width="198" height="32"> | `#1A2233` |
+| Comment | <img src="assets/palette/light/comment.svg" alt="// note" width="198" height="32"> | `#6E7782` |
+| Link Text | <img src="assets/palette/light/link-text.svg" alt="[docs]" width="198" height="32"> | `#C2185C` |
+| Link URI | <img src="assets/palette/light/link-uri.svg" alt="zed.dev" width="198" height="32"> | `#067266` |
+<!-- END GENERATED LIGHT PALETTE -->
 
 &nbsp;
 

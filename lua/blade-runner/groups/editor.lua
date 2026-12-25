@@ -38,8 +38,8 @@ function M.get(c, opts)
     Visual = { bg = c.selection },
     VisualNOS = { bg = c.selection },
     Search = { fg = c.fg, bg = c.search_bg },
-    CurSearch = { fg = c.search_active_fg, bg = c.search_active_bg, bold = true },
-    IncSearch = { fg = c.search_active_fg, bg = c.selection_solid, bold = true },
+    CurSearch = { fg = c.selection_fg, bg = c.search_active_bg, bold = true },
+    IncSearch = { fg = c.selection_fg, bg = c.selection_solid, bold = true },
     Substitute = { fg = c.bg, bg = c.pink },
     MatchParen = { fg = c.yellow, bg = c.match_paren_bg },
 

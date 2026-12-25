@@ -507,44 +507,122 @@ local function build_light_bloom_shader()
   ))
 end
 
--- 5. README.md (Syntax Palette table)
-local function build_readme_palette()
-  local rows = {
-    { "Background", "background.svg", "Background " .. palette.bg, palette.bg },
-    { "Function / Method", "function.svg", "render() no glow vs glow", palette.teal },
-    { "Keyword", "keyword.svg", "return no glow vs glow", palette.pink },
-    { "Built-in Type", "builtin.svg", "string no glow vs glow", palette.coral },
-    { "Number", "number.svg", "2019 no glow vs glow", palette.red },
-    { "Type / Interface", "type.svg", "Tyrell no glow vs glow", palette.gold },
-    { "String", "string.svg", "SELECT string", palette.cream },
-    { "Attribute / Constant", "attribute.svg", "@inline no glow vs glow", palette.yellow },
-    { "Operator / Bracket", "operator.svg", ":= { } no glow vs glow", palette.blue },
-    { "Property / Field", "property.svg", ".nexus", palette.ice },
-    { "Foreground / Var", "foreground.svg", "deckard", palette.fg },
-    { "Comment", "comment.svg", "// note", palette.fg_dim },
-    { "Link Text", "link-text.svg", "[docs]", palette.link },
-    { "Link URI", "link-uri.svg", "zed.dev", palette.accent },
-  }
+-- 5. README.md (Syntax Palette tables) and assets/palette/light/*.svg
+local PALETTE_ROWS = {
+  { "Background", "background.svg", "Background", "bg" },
+  { "Function / Method", "function.svg", "render() no glow vs glow", "teal" },
+  { "Keyword", "keyword.svg", "return no glow vs glow", "pink" },
+  { "Built-in Type", "builtin.svg", "string no glow vs glow", "coral" },
+  { "Number", "number.svg", "2019 no glow vs glow", "red" },
+  { "Type / Interface", "type.svg", "Tyrell no glow vs glow", "gold" },
+  { "String", "string.svg", "SELECT string", "cream" },
+  { "Attribute / Constant", "attribute.svg", "@inline no glow vs glow", "yellow" },
+  { "Operator / Bracket", "operator.svg", ":= { } no glow vs glow", "blue" },
+  { "Property / Field", "property.svg", ".nexus", "ice" },
+  { "Foreground / Var", "foreground.svg", "deckard", "fg" },
+  { "Comment", "comment.svg", "// note", "fg_dim" },
+  { "Link Text", "link-text.svg", "[docs]", "link" },
+  { "Link URI", "link-uri.svg", "zed.dev", "accent" },
+}
 
+local function readme_palette_table(p, dir)
   local lines = {
     "| Scope | No Glow / Glow | HEX |",
     "| --- | :---: | --- |",
   }
-  for _, r in ipairs(rows) do
+  for _, r in ipairs(PALETTE_ROWS) do
+    local alt = r[4] == "bg" and (r[3] .. " " .. p.bg) or r[3]
     lines[#lines + 1] = string.format(
-      '| %s | <img src="assets/palette/%s" alt="%s" width="198" height="32"> | `%s` |',
-      r[1], r[2], r[3], r[4]
+      '| %s | <img src="%s/%s" alt="%s" width="198" height="32"> | `%s` |',
+      r[1], dir, r[2], alt, p[r[4]]
     )
   end
+  return table.concat(lines, "\n")
+end
 
+local function build_readme_palette()
   local src = read_file("README.md")
-  local updated = replace_block(
+  src = replace_block(
     src,
     "<!-- BEGIN GENERATED PALETTE -->",
     "<!-- END GENERATED PALETTE -->",
-    table.concat(lines, "\n")
+    readme_palette_table(palette, "assets/palette")
   )
-  write_file("README.md", updated)
+  src = replace_block(
+    src,
+    "<!-- BEGIN GENERATED LIGHT PALETTE -->",
+    "<!-- END GENERATED LIGHT PALETTE -->",
+    readme_palette_table(palette_light, "assets/palette/light")
+  )
+  write_file("README.md", src)
+end
+
+local function smoothstep(e0, e1, x)
+  local t = math.max(0, math.min(1, (x - e0) / (e1 - e0)))
+  return t * t * (3 - 2 * t)
+end
+
+-- Same weight as inkWeight() in blade-runner-light-bloom.glsl: 0 = crisp, 1 = full halo.
+local function light_ink_weight(hex)
+  local r, g, b = hex_to_rgb(hex)
+  local luma = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return smoothstep(0.16, 0.30, math.max(r, g, b) - math.min(r, g, b)) * (1 - smoothstep(0.50, 0.66, luma))
+end
+
+-- Fully saturated hue the light shader emits for an ink.
+local function light_neon_hue(hex)
+  local r, g, b = hex_to_rgb(hex)
+  local mn, mx = math.min(r, g, b), math.max(r, g, b)
+  local function ch(c)
+    return math.floor((c - mn) / (mx - mn) * 255 + 0.5)
+  end
+  return string.format("#%02X%02X%02X", ch(r), ch(g), ch(b))
+end
+
+-- Light swatches reuse the glyph outlines of the dark ones, recolored for the light palette.
+local function build_light_palette_svgs()
+  local function p3(hex)
+    return string.format("color(display-p3 %.4f %.4f %.4f)", hex_to_rgb(hex))
+  end
+  local function css(prop, hex)
+    return string.format("%s:%s;%s:%s", prop, hex, prop, p3(hex))
+  end
+  local rect = '<rect class="bg" x="%s" y="0.5" width="95" height="31" rx="6" stroke-width="1"/>'
+  local rects = string.format(rect, "0.5") .. string.format(rect, "102.5")
+  local bg_css = ".bg{" .. css("fill", palette_light.bg) .. ";" .. css("stroke", palette_light.border) .. "}"
+  for _, r in ipairs(PALETTE_ROWS) do
+    local style, defs, body = bg_css, "", ""
+    if r[4] ~= "bg" then
+      local ink = palette_light[r[4]]
+      local dark = read_file("assets/palette/" .. r[2])
+      local transform, d = dark:match('<path [^>]-transform="([^"]+)" d="([^"]+)"')
+      assert(d, "no glyph path in assets/palette/" .. r[2])
+      style = style .. ".fg{" .. css("fill", ink) .. ";" .. css("stroke", ink) .. ";stroke-width:0.38;stroke-linejoin:round}"
+      defs = string.format('<path id="p" transform="%s" d="%s"/>', transform, d)
+      body = '<use class="fg" href="#p"/>'
+      local weight = light_ink_weight(ink)
+      if weight > 0 then
+        local hue = light_neon_hue(ink)
+        style = style .. ".hl{" .. css("fill", hue) .. ";" .. css("stroke", hue) .. ";stroke-width:0.7;stroke-linejoin:round}"
+        defs = '<filter id="g" filterUnits="userSpaceOnUse" x="-20" y="-20" width="136" height="72">'
+          .. '<feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="b"/>'
+          .. '<feMerge><feMergeNode in="b"/><feMergeNode in="b"/></feMerge></filter>'
+          .. defs
+        body = body .. string.format(
+          '<g transform="translate(102,0)"><use class="hl" href="#p" filter="url(#g)" opacity="%.2f"/><use class="fg" href="#p"/></g>',
+          0.42 * weight
+        )
+      else
+        body = body .. '<g transform="translate(102,0)"><use class="fg" href="#p"/></g>'
+      end
+      defs = "<defs>" .. defs .. "</defs>"
+    end
+    write_file(
+      "assets/palette/light/" .. r[2],
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 32" width="198" height="32"><style>'
+        .. style .. "</style>" .. defs .. rects .. body .. "</svg>\n"
+    )
+  end
 end
 
 -- 6. Companion extras (terminals, multiplexers, CLI/TUI tools, editors)
@@ -567,6 +645,7 @@ build_ghostty_theme(
 build_bloom_shader()
 build_light_bloom_shader()
 build_readme_palette()
+build_light_palette_svgs()
 build_extras()
 dofile(ROOT .. "/scripts/extras/herdr.lua").build(palette, palette_light, write_file)
 dofile(ROOT .. "/scripts/extras/herdr_app.lua").build(palette, palette_light, write_file)
