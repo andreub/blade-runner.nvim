@@ -5,6 +5,12 @@ local M = {}
 
 local lifecycle_group = vim.api.nvim_create_augroup("BladeRunnerLifecycle", { clear = true })
 
+local FEATURE_MODULES = {
+  { key = "rainbow_brackets", mod = "blade-runner.features.rainbow" },
+  { key = "sql_strings", mod = "blade-runner.features.sql_strings" },
+  { key = "keyword_balance", mod = "blade-runner.features.keyword_balance" },
+}
+
 function M.setup(opts)
   config.setup(opts)
 end
@@ -70,18 +76,12 @@ function M.load(variant)
     end
   end
 
-  local rainbow = require("blade-runner.features.rainbow")
-  if config.options.rainbow_brackets then
-    rainbow.enable()
-  else
-    rainbow.disable()
-  end
-
-  local sql_strings = require("blade-runner.features.sql_strings")
-  if config.options.sql_strings then
-    sql_strings.enable()
-  else
-    sql_strings.disable()
+  for _, feat in ipairs(FEATURE_MODULES) do
+    if config.options[feat.key] then
+      require(feat.mod).enable()
+    elseif package.loaded[feat.mod] then
+      package.loaded[feat.mod].disable()
+    end
   end
 
   local follow = require("blade-runner.features.follow")
@@ -96,8 +96,11 @@ function M.load(variant)
     group = lifecycle_group,
     callback = function()
       if not is_ours(vim.g.colors_name) then
-        rainbow.disable()
-        sql_strings.disable()
+        for _, feat in ipairs(FEATURE_MODULES) do
+          if package.loaded[feat.mod] then
+            package.loaded[feat.mod].disable()
+          end
+        end
         follow.disable()
         vim.api.nvim_clear_autocmds({ group = lifecycle_group })
       end

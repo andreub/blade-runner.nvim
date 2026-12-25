@@ -2,7 +2,7 @@
   "background": "#f3f1ec",
   "foreground": "#1a2233",
   "selection": "#bdccdf",
-  "cursor": "#cc1256",
+  "cursor": "#1a2233",
   "ansi": [
     "#1a2233",
     "#c8103f",

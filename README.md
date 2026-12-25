@@ -43,6 +43,7 @@ return {
     follow_background = true, -- dark or light theme from 'background' (follows the system)
     rainbow_brackets = true,  -- Tree-sitter bracket colors
     sql_strings = true,       -- bold SQL keywords inside strings
+    keyword_balance = true,   -- fewer pink keywords in JS/TS, PHP, C/C++ and C#
     transparent = false,      -- keep false if using Ghostty bloom shader (#141A28 check)
     terminal_colors = true,   -- set vim.g.terminal_color_0..15
     on_highlights = nil,      -- function(highlights, palette) end

@@ -36,7 +36,7 @@ local M = {
   selection_solid = "#C9DCF5",
   accent = "#067266",     -- link URIs, git added
   link = "#C2185C",       -- link text
-  amber = "#9A5A00",      -- active line number, git modified, search
+  amber = "#9A5A00",      -- git modified, fold marker
   crimson = "#C40A3C",    -- git deleted, conflict
 
   -- Diagnostics
@@ -55,7 +55,9 @@ local M = {
   diag_warn_bg = "#EBDBD1",     -- #B23C081F
   diag_info_bg = "#E1E4E3",     -- #3D6A961A
   diag_hint_bg = "#E8E6E1",
-  search_bg = "#D9C3A5",        -- #9A5A004C
+  search_bg = "#C7C8C9",        -- #5A65754A
+  search_active_bg = "#9EB7D7", -- #1F5FB866 (native selection)
+  search_active_fg = "#1A2233", -- white is unreadable on the pale selection tints
   doc_read_bg = "#D2DFDA",      -- #06726624
   doc_write_bg = "#ECD3D8",     -- #C2185C24
   match_paren_bg = "#C4D1E1",   -- #1F5FB838

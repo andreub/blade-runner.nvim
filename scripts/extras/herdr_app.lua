@@ -45,7 +45,7 @@ local function theme_json(p)
     '  "background": ' .. hex(p, "bg") .. ",",
     '  "foreground": ' .. hex(p, "fg") .. ",",
     '  "selection": ' .. hex(p, "selection") .. ",",
-    '  "cursor": ' .. hex(p, "cursor") .. ",",
+    '  "cursor": ' .. hex(p, "fg") .. ",",
     '  "ansi": [',
   }
   for i = 0, 15 do

@@ -3,7 +3,7 @@
 
 background = #F3F1EC
 foreground = #1A2233
-cursor-color = #CC1256
+cursor-color = #1A2233
 cursor-text = #F3F1EC
 selection-background = #C9DCF5
 selection-foreground = #1A2233
